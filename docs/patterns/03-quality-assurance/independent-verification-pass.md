@@ -4,16 +4,17 @@ chinese_name: 独立验证 Pass
 category: quality-assurance
 sources:
   - CE
+  - LoopOS
 description: Launch a separate verification agent that was not involved in the original review, ensuring objectivity by eliminating reviewer blind spots.
 also_named_as: []
-status: proposed
+status: active
 ---
 
 # 独立验证 Pass · Independent Verification Pass
 
 > **Category**: 03. 质量保证模式
-> **Sources**: CE
-> **Status**: proposed
+> **Sources**: CE, LoopOS
+> **Status**: active
 
 ## What this pattern is
 
@@ -33,11 +34,11 @@ Skip it for low-stakes reviews where the cost of a second pass exceeds the cost 
 
 ## Used by
 
-No active references yet — extracted from CE (review skill's verification stage pattern).
+- `bs-goal-loop` — separates building (Phase 3) from independent review (Phase 4) and deterministic acceptance (Phase 5), forbidding the builder from arbitrating its own completion.
 
 ## Examples
 
-Extracted from CE; no in-repo example yet.
+In `bs-goal-loop` Phase 4–5, reviewers receive only the immutable target revision (commit SHA/diff), the frozen Goal Contract, and fresh check outputs — never the builder's conversational rationale — and submit independent findings before an arbiter synthesizes the acceptance verdict.
 
 ## Related patterns
 

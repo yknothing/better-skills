@@ -2,7 +2,7 @@
 
 A library of reusable design patterns extracted from 10 top Agent Skills repositories. Phase 1.C of the project: each pattern lives in its own machine-readable file under `<NN-category>/<slug>.md`, with frontmatter, source attribution, and reverse links to the skills that use it.
 
-**59 patterns** in 8 categories — **22 active** (referenced by skills in `skills.json`) + **37 proposed** (extracted from upstream research, not yet validated by an in-repo skill).
+**61 patterns** in 8 categories — **26 active** (referenced by skills in `skills.json`) + **35 proposed** (extracted from upstream research, not yet validated by an in-repo skill).
 
 ## How this library works
 
@@ -26,7 +26,7 @@ A library of reusable design patterns extracted from 10 top Agent Skills reposit
 | [`format-significance-gates`](./01-behavior-constraint/format-significance-gates.md) — 格式显著性门禁 | active | Anthropic | bs-prdefine, bs-ui-master |
 | [`hard-rules-first`](./01-behavior-constraint/hard-rules-first.md) — 硬规则前置 | active | Cursor | (6 skills) |
 | [`karpathy-behavior-guardrails`](./01-behavior-constraint/karpathy-behavior-guardrails.md) — Karpathy 行为护栏 | proposed | Karpathy | — |
-| [`precise-terminal-states`](./01-behavior-constraint/precise-terminal-states.md) — 精确终端状态 | proposed | Anthropic, Cursor | — |
+| [`precise-terminal-states`](./01-behavior-constraint/precise-terminal-states.md) — 精确终端状态 | active | Anthropic, Cursor, LoopOS | bs-goal-loop |
 
 ### 02. 交互设计模式 — Interaction Design
 *Control how the agent talks to the user.*
@@ -47,7 +47,8 @@ A library of reusable design patterns extracted from 10 top Agent Skills reposit
 |---------|:-:|---------|---------|
 | [`confidence-anchors`](./03-quality-assurance/confidence-anchors.md) — Confidence Anchor | active | CE | bs-ui-master, bs-skill-auditor |
 | [`cross-reviewer-agreement`](./03-quality-assurance/cross-reviewer-agreement.md) — Cross-reviewer Agreement | proposed | CE | — |
-| [`independent-verification-pass`](./03-quality-assurance/independent-verification-pass.md) — 独立验证 Pass | proposed | CE | — |
+| [`honest-assurance-levels`](./03-quality-assurance/honest-assurance-levels.md) — 诚实保障分级 | active | LoopOS | bs-goal-loop |
+| [`independent-verification-pass`](./03-quality-assurance/independent-verification-pass.md) — 独立验证 Pass | active | CE, LoopOS | bs-goal-loop |
 | [`interaction-state-enforcement`](./03-quality-assurance/interaction-state-enforcement.md) — 交互状态强制 | active | Taste Skill | bs-ui-master |
 | [`multi-perspective-review`](./03-quality-assurance/multi-perspective-review.md) — 多视角审查面板 | active | Gstack, CE | (3 skills) |
 | [`self-review-checklist`](./03-quality-assurance/self-review-checklist.md) — 自我审查清单 | active | Anthropic, CE | (4 skills) |
@@ -88,6 +89,7 @@ A library of reusable design patterns extracted from 10 top Agent Skills reposit
 | [`continuous-execution`](./06-execution-control/continuous-execution.md) — 连续执行 | proposed | Superpowers | — |
 | [`execution-posture-signals`](./06-execution-control/execution-posture-signals.md) — 执行姿态信号 | active | CE, Superpowers | bs-sw-master |
 | [`freedom-spectrum`](./06-execution-control/freedom-spectrum.md) — 自由度框架 | proposed | Anthropic | — |
+| [`goal-contract-before-loop`](./06-execution-control/goal-contract-before-loop.md) — 目标契约先行 | active | LoopOS | bs-goal-loop |
 | [`model-tiering`](./06-execution-control/model-tiering.md) — 模型分层 | proposed | CE, Superpowers | — |
 | [`parallel-safety-check`](./06-execution-control/parallel-safety-check.md) — Parallel Safety Check | proposed | CE | — |
 | [`performance-guardrails`](./06-execution-control/performance-guardrails.md) — 性能护栏 | proposed | Taste Skill | — |
@@ -138,6 +140,7 @@ A library of reusable design patterns extracted from 10 top Agent Skills reposit
 | Taste Skill | Taste Skill (Leonxlnx) |
 | Open Design | Open Design (nexu-io) |
 | Addy Osmani | Addy Osmani Agent Skills |
+| LoopOS      | LoopOS (distilled into `bs-goal-loop`; standalone repo archived) |
 
 URL citations for each source land in Phase 3 of the project roadmap. See `docs/research/` for the underlying analysis files.
 

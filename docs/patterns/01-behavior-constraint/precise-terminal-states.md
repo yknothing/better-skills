@@ -5,16 +5,17 @@ category: behavior-constraint
 sources:
   - Anthropic
   - Cursor
+  - LoopOS
 description: Explicitly name what the agent must do next AND what it must never do, so it cannot default to generic behavior when a task ends.
 also_named_as: []
-status: proposed
+status: active
 ---
 
 # 精确终端状态 · Precise Terminal States
 
 > **Category**: 01. 行为约束模式
-> **Sources**: Anthropic, Cursor
-> **Status**: proposed
+> **Sources**: Anthropic, Cursor, LoopOS
+> **Status**: active
 
 ## What this pattern is
 
@@ -36,11 +37,13 @@ Skip it for skills where the terminal behavior is trivially obvious (e.g., "writ
 
 ## Used by
 
-No active references yet — extracted from Anthropic (explicit `STOP` directives in multi-step agent protocols) and Cursor (precise exit conditions in skill definitions).
+- `bs-goal-loop` — enforces an explicit 8-state terminal vocabulary (`SUCCEEDED`, `NO_OP`, `BLOCKED`, `APPROVAL_REQUIRED`, `STALLED`, `EXHAUSTED`, `FAILED`, `CANCELLED`) so failure or missing approval is never mapped to success.
 
 ## Examples
 
-Extracted from Anthropic and Cursor; no in-repo example yet — see Anthropic's multi-step agent documentation and Cursor's skill authoring guides for reference implementations.
+In `bs-goal-loop`, every run must terminate in exactly one named state and append no further mutations after terminal completion:
+- `APPROVAL_REQUIRED`: stop immediately before push/PR/deploy/destructive action and report the exact blocked action; do not improvise workarounds.
+- `STALLED`: stop when consecutive cycles produce no measurable progress toward acceptance criteria; do not silently spin until budget exhaustion.
 
 ## Related patterns
 

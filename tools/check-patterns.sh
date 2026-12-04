@@ -51,6 +51,7 @@ const VALID_STATUS = new Set(["active", "proposed", "deprecated"]);
 const VALID_SOURCES = new Set([
   "Anthropic", "Cursor", "CE", "Gstack", "Vercel",
   "Superpowers", "Karpathy", "Taste Skill", "Open Design", "Addy Osmani",
+  "LoopOS",
 ]);
 const DESCRIPTION_MAX_CHARS = 200;
 
