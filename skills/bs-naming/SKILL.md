@@ -1,161 +1,157 @@
 ---
 name: bs-naming
 # tier: standard
-description: Use when naming anything a reader will see before the thing itself — article titles, product names, section headings, subject lines, release names, feature labels. Covers the diagnosis of weak names, a five-minute decision procedure, four shapes that work, and a ban list. Not for naming code identifiers, database columns, or internal variables.
+description: Use when naming anything a reader will see before the thing itself — article titles, product names, section headings, subject lines. Covers what separates a name that carries information from one that only sounds like it does, a procedure with kill tests, and the constructions that actually work in Chinese tech writing. Not for code identifiers, database columns, or internal variables.
 ---
 
 # Naming
 
-Name the payoff, not the input. A name earns its place by telling the reader what they get, not by describing what the author did.
+A name earns its place by being **accurate and specific**, not by being clever. The failure mode this skill exists to prevent is the confident-sounding name that carries no information.
 
-## Hard Constraints
+## The two failures
 
-These come first. If you cannot satisfy them, say so and propose a weaker but true name instead of decorating a false one.
+**Failure 1: describing the container.** Who published, how many items, what genre, what the reader will get. This is metadata. It reads as informative and says nothing a practitioner did not already assume.
 
-1. **Never ship a name the body does not pay off.** If the name promises a selection, the selection must appear in the first third. A strong name on an unedited body is a lie with better grammar.
-2. **Never invent a fact to make the name work.** No numbers, entities, or claims absent from the source. If the source does not support the shape, use a plainer shape.
-3. **One name carries one claim or one fact.** Not two. If you have two, pick the one with consequences.
-4. **Never withhold the subject to create curiosity.** No 这家公司 / 它 / 你可能不知道 / 竟然 / 重磅. A reader who cannot tell what the piece is about will not click to find out.
+> 「70 条技巧、9 个场景：Google 把 2026 年的 AI 用法整理成了一份清单」
+> 70 is a count, 9 is a count, and 整理成了一份清单 restates the format.
 
-## The diagnosis
+**Failure 2: manufacturing tension the content does not have.** Withheld nouns, imperatives aimed at the reader, a number the writer chose.
 
-Weak names in Chinese tech writing share one root cause: **the name describes the article's input** (what a source published, what a company launched, what a person said) instead of **the reader's output** (what they know or can do afterwards).
+> 「Google 的 70 条 AI 用法，先试这 5 条」
+> Why 5? Nothing in the world fixes it. 这 points at content that is not in the name. 先试 tells the reader what to do, which is not the publication's job.
 
-Symptoms, each with a test:
-
-| Pattern | Example | Why it fails |
-| --- | --- | --- |
-| Number-stacking | 70 条技巧、9 个场景 | Counts measure the source's size, which is the reader's cost, not their benefit. Two counts side by side still rank nothing. |
-| Tautological predicate | 整理成了一份清单 | Restates the article's format. Delete it and nothing is lost. |
-| Source-voice | Google 把……整理成了 | The subject is the source, the verb is the source's action, the reader appears nowhere. |
-| Vague trend predicate | 成为 AI 竞争焦点 | 焦点/趋势/拐点/新阶段 can never be wrong, so they say nothing. |
-| Clause-stacking | A，B 还要 C | Facts joined with no ranking. 能力加强 is true of every release. |
-| Quote-mark crutch | 「中杯模型」 | The reader must decode a coinage, and it clutters a phone screen. |
-| Mood plus denial | 2026 很糟心，但没有「灰头土脸」 | Gives an attitude plus a rebuttal of a charge the reader never heard. |
-| Filler timestamp | 2026 年的 AI 用法 | Signals freshness without adding a fact. |
-
-**The interchangeability test.** Swap the subject for its closest competitor. If the name still reads as plausible news, the predicate is not specific to this story.
+Both failures share a root: **the name is about the container, or about the writer, rather than about the thing named.**
 
 ## What a name must do
 
-In priority order. When two conflict, the higher wins.
+In priority order:
 
-1. Be paid off in the first third of the body. Non-negotiable.
-2. Carry one claim or one fact the reader did not have.
-3. Name the subject the way readers search for it.
-4. Make sense from the first line alone on a phone.
-5. Create tension or surprise. *Droppable.*
-6. Show wit or voice. *Droppable first, never at the cost of 2–4.*
+1. **Be accurate.** If the name says Gemini, the content is Gemini. If it says 官方, the source is official.
+2. **Carry one specific thing.** A finding, a measurement, a contrast, or a precise classification.
+3. **Name the subject the way readers search for it.** `Gemini` beats `Google` when the content is Gemini features.
+4. **Survive being read alone**, with no cover image and no account name.
+5. **Create tension.** *Optional, and only if the content has it.*
+6. **Show wit.** *Droppable first, never at the cost of 1–4.*
 
-Also droppable on purpose: completeness, scope counts (move them to the summary), and tension when the fact is big enough alone.
+**Tension is not a requirement.** A precise classification with a clear authority marker is a good name. 「2026年度Gemini使用技巧官方合辑」 has no tension and works, because every word is accurate and load-bearing.
 
-## Decision procedure
+## The distinction that matters
 
-<HARD-GATE label="payoff-check">
-Before drafting any name, answer one question in writing: **what did this piece choose?**
+Not "input versus output". **Metadata versus finding.**
 
-A name that promises a selection, a verdict, or a fact can only be honest if the body
-delivers it. If the answer is "nothing, it relays the source", the piece is a translation
-and the only honest name is the Plain Label fallback. Do not proceed to the shapes below
-until this question has an answer.
+| Metadata | Finding |
+| --- | --- |
+| who published, how many items, what genre, what you will get | what is true about the world |
+| 「70 条技巧、9 个场景」 | 「过得了 DRC，装不进外壳」 |
+| 「先试这 5 条」 | 「它先沉默了九天」 |
+
+Metadata is not automatically wrong. It is wrong when it is *all* there is. 「2026年度Gemini使用技巧官方合辑」 is metadata, and it is honest, because the article really is a compilation and the reader needs to know that. What makes it work is that each word is checkable.
+
+The test: **could a reader act differently or think differently after reading the name?** If the name only tells them the thing exists, it is a label. Labels are acceptable when the thing is what the reader wants. They are not acceptable when the name pretends to be more.
+
+## Procedure
+
+<HARD-GATE label="name-the-thing">
+Before writing any name, finish this sentence in one line: **「这是一篇______。」**
+
+If the blank is a classification ("Google 官方的 Gemini 技巧合辑"), the name will be a precise
+label and must say exactly that. If the blank is a finding ("通过 DRC 不代表装得进外壳"),
+the name carries the finding.
+
+Do not proceed until the sentence is written down. The two failure modes this skill prevents
+both come from skipping this step: naming the container when there is no finding, and
+inventing a finding when the piece is only a compilation.
 </HARD-GATE>
 
-Five minutes, eight steps. Every step has a fail condition, not an aspiration.
+**1. Say what the piece is, in one sentence.** "This is Google's official 2026 compilation of Gemini tips." or "This shows that passing DRC does not mean a board fits."
 
-**1. Classify the piece.** Exactly one: News / Curation / Analysis / Interview. If two fit, pick whichever job the first third of the body does.
+- If the sentence is a classification, the name is a classification.
+- If the sentence is a finding, the name carries the finding.
+- Do not upgrade a classification into a finding. That is where 太巧 comes from.
 
-**2. Write the takeaway.** Fill in 「读完你会知道/能做到：____」 in 25 characters or fewer.
-- *Fail if* the blank contains 整理/盘点/汇总/解读/梳理/一文.
-- *Fail if* for anything but News the blank is just "source + source's action".
-- *On fail*: add the selection or judgment to the body, or use Plain Label. Do not decorate an empty body.
+**2. Pick the most precise subject available.** Product name over company name. Benchmark name over "a test". 具体型号 over 该模型.
 
-**3. Pick the subject.** The noun a reader would type into search, spelled as they would type it.
-- *Fail if* the subject is a credential with no name (创造者、前员工、大佬).
+**3. Choose a construction** from the section below, matched to the shape of what you are naming.
 
-**4. Pick the verb.** An action in the world, or a judgment.
-- *Fail if* it is a format verb (整理成/盘点/汇总/看懂).
-- *Fail if* it is a trend noun (成为焦点/迎来拐点/进入新阶段).
+**4. Run the kill tests.**
 
-**5. Choose a shape** from the section below. If its "wrong when" applies, take the next-best shape. Check the last five published names: if this shape already appears twice, choose another, so no shape becomes the next reflex.
+- **Press-release test.** Could you write this name from the announcement alone, without reading the piece? If yes, it is metadata and must be either accepted as a label or replaced with a finding.
+- **Pointing test.** Does any word point at content not in the name (这, 这些, 一个原因, 以下)? Cut it or spell it out.
+- **Reader-as-subject test.** Is the reader being told to do something? For a publication, that is the wrong role. Rewrite with the world as the subject.
+- **Number test.** Is the number measuring, or counting? Did it come from the world or from you? Does the name survive replacing it with 若干?
+- **Delete test.** Remove each phrase in turn. If nothing is lost, the phrase was padding.
 
-**6. Draft three candidates and run the mechanical checks.** Any failure means rewrite, not debate.
-- Length: 24 units or fewer (each CJK character, Latin word, or number counts as 1). Subject and verb inside the first 12 units. Calibrate these two numbers once with the phone test.
-- At most one number. Exception: a contrast pair where the second number is what the reader actually spends.
-- At most one separator: one comma *or* one colon.
-- No 「」, no ！, no ？.
-- No acronym the reader would not search for.
-- Nothing from the ban list.
+**5. Check length on a phone.** 24 units or fewer, subject and verb inside the first 12. This is tidy-up, not a decision.
 
-**7. Interchangeability test** (News, Analysis, Interview only). Swap in the closest competitor. If still plausible, add the one fact that distinguishes this story.
+## Constructions that work
 
-**8. Payoff test.** Point to the paragraph that pays off the name.
-- *Fail if* it is not in the first third. Move the paragraph up or change the name.
-- *For Curation*: the selected items must be visible on the first screen. This replaces step 7.
+### A. Precise classification
+「{时间范围}{主体}{内容类型}{权威标记}」
+Example: 「2026年度Gemini使用技巧官方合辑」
+Works when the piece genuinely is a compilation, a report, or a reference, and the authority is real.
+*Wrong when* the classification is vague (「AI 那些事」) or the authority marker is inflated.
 
-**Fallback — Plain Label.** When step 2 fails and the body cannot change: 「{entity}{noun phrase}」, no adjectives, no numbers. Boring and honest beats clever and empty.
+### B. Contrast pair
+「{通过 X}，{失败于 Y}」
+Example: 「过得了 DRC，装不进外壳」
+The gap between the two halves *is* the finding. Both halves must be checkable events.
+*Wrong when* the two halves do not actually conflict, or one is not verifiable.
 
-## Four shapes
+### C. Label plus anomaly
+「{论点压缩成的名词}：{异常事件}」
+Example: 「认知病毒：当模型被要求创立一个宗教，它先沉默了九天」
+The right half must be something nobody would predict.
+*Wrong when* the right half is a normal outcome, or the left label is a coinage the reader must decode.
 
-### A. Verdict — for Analysis
-Template: 「{对象}{从 A 变成 B}」 or 「{实体}{事实}，{后果}」
-Example: 「「中杯模型」，成为 AI 竞争焦点」 → 「AI 厂商的主战场，从最强模型移到中档模型」
-The same claim, but now with a direction the reader can disagree with.
-*Wrong when* the evidence is one launch (one data point is not a shift), or the verdict is already consensus.
+### D. Actor and measurement
+「{主体}{测量动词}{被测的量}」
+Example: 「PrimePCB 量出智能体离设计闭合还有多远」
+Someone did something and the name says what they found.
+*Wrong when* the actor is the publication, or the measurement is the writer's opinion.
 
-### B. Single Fact — for News
-Template: 「{实体}{动词}{最有后果的一个事实}」, nothing after it.
-Example: 「DeepSeek 模型上新，能力加强还要用国产卡做 RSI」 → 「DeepSeek 新模型用上了国产卡」
-*Wrong when* the fact is already widely reported; then our value is analysis, so use Verdict.
-
-### C. Filter — for Curation
-Template: 「{来源}的{材料}，先{动作}这 {M} 条」, or single-item 「{来源}的{材料}里，最该先{动作}的一条：{规则}」
-Example: 「把活派给 Claude：Claude Code 创造者的十二条工作法」 → 「Claude Code 作者的 12 条工作法，先学这 3 条」
-*Wrong when* the source has 5 items or fewer (filtering is fake), or we have not actually tried the items (the selection is a pose). Use Plain Label instead.
-*Mandatory*: the M items must be named and justified on the first screen.
-
-### D. Attributed Claim — for Interview
-Template: 「{人名}：{一句含事实或可检验判断的话}」
-Example: 「余凯：2026 很糟心，但地平线没有「灰头土脸」」 → 「余凯：2026 年很难，地平线靠{X}扛住了」
-*Wrong when* readers would not search the speaker's name, or the only quotable line is mood, slogan, or denial. Then the honest name is 「{公司}{人名}谈 {主题}」.
+### E. Attributed claim
+「{人名}：{一句含事实或可检验判断的话}」
+Example: 「余凯：2026 很糟心，但地平线没有「灰头土脸」」
+*Wrong when* readers would not search the name, or the only quotable line is mood or denial.
 
 ## Hard bans
 
-- **Format predicates**: 整理成 / 盘点 / 汇总 / 一文读懂 / 全解析 / 清单. Restates the format.
-- **Two side-by-side counts**: 「70 条技巧、9 个场景」. Measures volume, ranks nothing.
+Each of these is a symptom of the same disease: the name is about the container or the writer.
+
+- **Format predicates**: 整理成 / 盘点 / 汇总 / 一文读懂 / 全解析. Restates the format.
+- **Two side-by-side counts**: 「70 条技巧、9 个场景」. Counts volume, ranks nothing.
 - **Counts or a slogan left of a colon**: wastes the first line on decoration.
-- **「」 for emphasis or a coinage**: the reader must decode it; translate instead.
-- **Trend nouns with no direction**: 成为焦点 / 迎来拐点 / 进入新阶段 / 新范式. Cannot be wrong, so say nothing.
-- **Generic improvement claims**: 能力加强 / 性能提升 / 全面升级 on their own. True of every release.
-- **Two facts joined by 还/又/同时/更**: no ranking. Pick one.
-- **Denying a charge the reader has not heard**: 「没有…」/「并非…」 plants the accusation while refuting it.
+- **A number the writer chose**: 「先试这 5 条」. Nothing in the world fixes it.
+- **Withheld nouns**: 这 N 条 / 这家公司 / 它 / 一个原因. Points at content that is not there.
+- **Imperatives aimed at the reader**: 先试 / 一定要看 / 收藏这篇. Wrong role for a publication.
+- **Trend nouns with no direction**: 成为焦点 / 迎来拐点 / 进入新阶段. Cannot be wrong, so say nothing.
+- **Generic improvement claims**: 能力加强 / 性能提升 / 全面升级. True of every release.
+- **Two facts joined by 还/又/同时**: no ranking. Pick one.
+- **Denying a charge the reader has not heard**: plants the accusation while refuting it.
 - **Credential with no name and no claim**: 「XX 创造者的 N 条」. Borrowed authority.
-- **Withheld-noun hooks**: 这家公司 / 它 / 你可能不知道 / 竟然 / 重磅 / 炸裂.
-- **Rhetorical questions whose answer is "no" or "it depends"**.
 - **A year as filler**: keep it only if the year is the fact.
 - **Acronyms outside the reader's search vocabulary**.
-- **！ and emoji**: they read as hype.
+- **！ and emoji**.
 
-## Cheap tests, under two minutes
+## Cheap tests
 
-1. **Delete test (15 s).** Strike each phrase in turn. If no information is lost, cut it for real.
-2. **Interchangeability test (15 s).** Swap the subject for its competitor.
-3. **Phone test (30 s).** Send the name to yourself and read only the first line. Does it say who did what? Use it once to calibrate the length numbers.
-4. **Bare-forward test (20 s).** Paste the name alone into a chat, no cover image, no account name. Would a colleague know what it is and whether it is for them?
-5. **Search test (20 s).** Type the subject into search and watch the autocomplete. Use that spelling. If it does not autocomplete, do not lead with it.
-6. **「所以呢？」 test (10 s).** Say it to someone. 「所以呢？」 means no claim. 「真的？怎么做到的？」 means it works. 「啥是 X？」 means jargon.
+1. **Delete test (15 s).** Strike each phrase. If nothing is lost, cut it.
+2. **Press-release test (15 s).** Write the name from the announcement only. If it works, you have written metadata. Decide whether that is enough.
+3. **Bare-forward test (20 s).** Paste the name alone into a chat. Would a colleague know what it is and whether it is for them?
+4. **Search test (20 s).** Type the subject into search and watch the autocomplete. Use that spelling.
+5. **「所以呢？」 test (10 s).** Say it aloud. 「所以呢？」 means no information. 「真的？怎么做到的？」 means it works. 「啥是 X？」 means jargon.
 
 ## Worked example
 
-Original: 「70 条技巧、9 个场景：Google 把 2026 年的 AI 用法整理成了一份清单」
+The article is Google's official 2026 compilation of 70 Gemini tips, all of which live inside Google's own products.
 
-Five bans at once: side-by-side counts, counts left of a colon, tautological predicate, source-voice, year filler.
+| Candidate | Diagnosis |
+| --- | --- |
+| 70 条技巧、9 个场景：Google 把 2026 年的 AI 用法整理成了一份清单 | Two counts plus a format predicate. Metadata only. |
+| Google 的 70 条 AI 用法，先试这 5 条 | Manufactured tension: 5 is the writer's choice, 这 points at nothing, 先试 instructs the reader. |
+| **2026年度Gemini使用技巧官方合辑** | Accurate classification. Every word checkable. `Gemini` is the search term, `官方` is true, `合辑` is what it is. **Ship this.** |
+| 70 条 AI 用法，没有一条要你离开 Google | A real finding, verified in the article. Works *if* the piece argues it. Fails the accuracy test if the piece is only a translation. |
 
-| Candidate | Shape | Verdict |
-| --- | --- | --- |
-| Google 的 70 条 AI 用法，先试这 5 条 | Filter | **Ship** |
-| Google 官方 AI 使用指南，按工作场景拆解 | Plain Label | Fallback |
-| Google 的 AI 使用指南里，最该先试的一条：{规则} | Filter, single | High ceiling, needs one rule strong enough |
+**Why the third wins.** The article is a compilation. A compilation's honest name is a precise label, not a manufactured finding. Adding "先试这 5 条" invents a selection the reader did not ask for and cannot verify. The label tells them exactly what they are getting and lets them decide.
 
-**Why ship the first.** One searchable name, one claim ("start here"), and a contrast pair that turns 70 (the cost) into 5 (what is actually spent). Fifteen units, subject and verb on the first line.
-
-**The real fix is in the body.** That name is only true if the body opens with the five items, each with a reason. If the body still walks through all 70, add the selection first. **A weak name is often the symptom of an article that made no choices.**
+**The general lesson.** Do not upgrade a classification into a finding to make the name sound sharper. A precise label beats a fake finding.
