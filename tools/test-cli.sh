@@ -116,7 +116,8 @@ const expectedCanonical = [
   'bs-skill-forge',
   'bs-ppt-master',
   'bs-uml-master',
-  'bs-goal-loop'
+  'bs-goal-loop',
+  'bs-windows-health-audit'
 ].sort();
 const expectedH1 = {
   'bs-prdefine': 'PRDefine',
@@ -132,7 +133,8 @@ const expectedH1 = {
   'bs-skill-forge': 'Skill Forge',
   'bs-ppt-master': 'PPT Master',
   'bs-uml-master': 'UML Master',
-  'bs-goal-loop': 'Goal Loop'
+  'bs-goal-loop': 'Goal Loop',
+  'bs-windows-health-audit': 'Windows Health & Network Audit'
 };
 const requiredDescriptionLanguage = {
   'bs-prdefine': ['Product Requirements (PR)', 'not merely a PRD'],
