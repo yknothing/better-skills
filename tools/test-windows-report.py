@@ -130,6 +130,15 @@ class Reports(unittest.TestCase):
                 self.assertNotEqual(self.read_report().returncode, 0)
                 data[field] = original
 
+    def test_unavailable_dumps_cannot_be_counted(self):
+        gpu = self.doc['domains'][DOMAINS[5]]
+        self.doc['summary'].update(domain_partials=1, verdict='HEALTHY_WITH_NOTES')
+        for why in ['watchdog:unavailable', 'minidump:unavailable', 'crash_dumps:boot_time_unknown']:
+            gpu.update(status='partial', skipped=[why])
+            self.assertNotEqual(self.read_report().returncode, 0)
+        gpu['data'].update(watchdog_since_boot=None, minidump_since_boot=None)
+        self.assertEqual(self.read_report().returncode, 0)
+
     def test_accepts_consistent_findings(self):
         self.doc['domains'][DOMAINS[4]]['data']['error_device_count'] = 1
         self.doc['findings'] = [dict(domain=DOMAINS[4], code='PNP_DEVICE_ERRORS',

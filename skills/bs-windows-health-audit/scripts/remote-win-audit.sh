@@ -263,6 +263,21 @@ def check_evidence(domains, prov, findings):
             else:
                 require(type(speed) is int and speed > 0)
         elif name == 'gpu_display_multimedia':
+            total = data['watchdog_total']
+            if not prov['is_admin']:
+                require(data['watchdog_since_boot'] == data['minidump_since_boot'] == 'skipped_nonadmin')
+                require(data['edid_max_res'] == 'skipped_nonadmin')
+            else:
+                if 'watchdog:unavailable' in skipped:
+                    require(total is None)
+                else:
+                    require(type(total) is int and total >= 0)
+                for kind in ('watchdog', 'minidump'):
+                    number = data[kind + '_since_boot']
+                    if kind + ':unavailable' in skipped or 'crash_dumps:boot_time_unknown' in skipped:
+                        require(number is None)
+                    else:
+                        require(type(number) is int and (kind != 'watchdog' or number <= total))
             if prov['session_id'] == 0:
                 require('session1_ccd:skipped_session0' in skipped and data['session1_ccd_status'] == 'skipped_session0')
             if not prov['is_admin'] or any(m.startswith(('edid_', 'monitors_wmi:')) for m in skipped):
