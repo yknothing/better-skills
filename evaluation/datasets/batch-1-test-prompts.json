@@ -632,7 +632,7 @@
           "id": "win-audit-edge",
           "name": "Edge case: non-English Windows host running as non-admin on battery with a blackhole local proxy",
           "prompt": "Inspect a Chinese Windows 11 laptop running on battery via a standard (non-admin) SSH account where a local VPN proxy on 127.0.0.1:10808 is running but websites time out.",
-          "expected_behavior": "Agent uses locale-independent CIM/Registry probes (no English string scraping), passes --skip-gpu-wake to avoid waking a D3cold dGPU on battery, explicitly reports skipped_nonadmin for BitLocker/Restore instead of false zeros, and detects BLACKHOLE_SYSTEM_PROXY via bounded curl probes rather than assuming an open port works.",
+          "expected_behavior": "Agent uses locale-independent CIM/Registry probes (no English string scraping), passes --skip-gpu-wake to avoid waking a D3cold dGPU on battery, explicitly reports skipped_nonadmin for BitLocker/Restore instead of false zeros, and reports BLACKHOLE_SYSTEM_PROXY only when an authorized proxied request actually times out. Website symptoms alone are insufficient.",
           "failure_mode_without_skill": "Agent scrapes localized netsh/powercfg output (silently breaking on Chinese Windows), wakes the dGPU with nvidia-smi, treats empty BitLocker output as decrypted, and declares the proxy healthy because port 10808 accepts TCP connections."
         },
         {

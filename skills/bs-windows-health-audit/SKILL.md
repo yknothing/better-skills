@@ -14,7 +14,7 @@ Run deterministic, read-only, locale-independent health and network inspections 
 
 Load supporting files only when their phase or condition is active:
 
-- [scripts/win-health-audit.ps1](./scripts/win-health-audit.ps1) — read-only, locale-independent PowerShell 5.1/7+ JSON auditor covering 9 system/network domains with hard per-probe timeouts and best-effort redaction (Phase 1–2).
+- [scripts/win-health-audit.ps1](./scripts/win-health-audit.ps1) — read-only, locale-independent Windows PowerShell 5.1 JSON auditor covering 9 system/network domains with hard per-probe timeouts and best-effort redaction (Phase 1–2).
 - [scripts/remote-win-audit.sh](./scripts/remote-win-audit.sh) — Bash SSH runner using `scp` + `a short PowerShell wrapper` + `trap` cleanup to avoid Windows `cmd.exe` 8191-char and GBK stdin corruption (Phase 2).
 - [references/finding-severity-rubric.md](./references/finding-severity-rubric.md) — deterministic `P0`/`P1`/`P2`/`OK` grading rules and false-green prevention matrix (Phase 3).
 - [references/remediation-playbooks.md](./references/remediation-playbooks.md) — pre-flight-gated remediation playbooks for GPU/WDDM, external displays, fan/power tuning, boot blockers, and dead/blackhole proxies (Phase 4, only after operator approval).
@@ -75,21 +75,23 @@ If SSH fails with `banner exchange` timeout while TCP port 22 connects and ICMP/
 
 Execute the bundled read-only script across all 9 domains (`os_boot_servicing`, `hardware_storage_bus`, `memory_cpu_thermals_power`, `services_startup_stability`, `drivers_pnp`, `gpu_display_multimedia`, `security_updates`, `network_proxy_tls`, `remote_access`):
 
+Run from the directory containing this loaded `SKILL.md`. Use its own scripts, even when another copy is installed. The SSH runner invokes Windows PowerShell 5.1. PowerShell 7 compatibility requires separate validation.
+
 - **Remote host (from macOS/Linux via SSH):**
   ```bash
-  bash skills/bs-windows-health-audit/scripts/remote-win-audit.sh \
-    --host <ssh-host> \
+  bash ./scripts/remote-win-audit.sh \
+    --host "$SSH_HOST" --redact --skip-net --skip-gpu-wake \
     --out-json "$(mktemp -d)/win-audit.json"
   ```
-  Add `--jump <jump-host>` when traversing a LAN bastion, `--redact` when sanitizing IPs/hostnames/SSIDs, `--skip-gpu-wake` on battery laptops, or `--skip-net` on air-gapped hosts.
+  Set `SSH_HOST` to the approved alias. Remove `--skip-net` only if both direct and proxy checks are permitted. Keep `--skip-gpu-wake` on battery. Website failures alone do not establish a proxy timeout. Use `--jump` for an approved bastion.
 
 - **Local Windows host (PowerShell):**
   ```powershell
-  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\skills\bs-windows-health-audit\scripts\win-health-audit.ps1
+  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\scripts\win-health-audit.ps1 -Redact -SkipNetworkProbes -SkipGpuWake
   ```
 
 <HARD-GATE id="audit-evidence-complete">
-Do not diagnose root causes or propose fixes until the JSON audit completes (or any unreachable/timed-out domain is explicitly recorded with its exact failure reason). Inspect `provenance.is_admin`, `provenance.session_id`, and every domain's `status` before interpreting zero counts.
+Do not diagnose root causes or propose fixes until the JSON audit completes (or any unreachable/timed-out domain is explicitly recorded with its exact failure reason). Inspect `provenance.is_admin`, `provenance.session_id`, and every domain's `status` before interpreting zero counts. Report which storage providers were checked. A null count or incomplete EDID is unknown. Only flag unsupported DCI 4K when complete active display evidence excludes that exact mode.
 </HARD-GATE>
 
 ## Phase 3: GRADE & REPORT — Classify Findings Honestly

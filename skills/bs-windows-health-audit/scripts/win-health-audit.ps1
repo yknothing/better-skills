@@ -108,7 +108,7 @@ function Invoke-CimSafe {
         $msg = $_.Exception.Message
         $st = if ($msg -match '(?i)access.*denied|unauthorized|0x80070005|privilege') {
             'skipped_nonadmin'
-        } elseif ($msg -match '(?i)timeout|timed out') {
+        } elseif ($_.Exception -is [TimeoutException] -or $_.CategoryInfo.Category -eq 'OperationTimeout' -or $msg -match '(?i)timeout|timed out') {
             'timeout'
         } else {
             'unavailable'
@@ -199,6 +199,46 @@ function Get-AuditEvents {
     }
 }
 
+# A machine need not have every vendor's driver. One absent provider must
+# neither discard other events nor turn an unobserved log into a clean zero.
+function Get-StorageEvents {
+    param([string[]]$Providers, [int[]]$Ids, [datetime]$Since, [System.Collections.Generic.List[string]]$Skipped)
+    $checked = @()
+    $events = @()
+    foreach ($provider in $Providers) {
+        try {
+            $filter = @{LogName='System'; ProviderName=$provider; Id=$Ids; StartTime=$Since}
+            $events += @(Get-AuditEvents -Filter $filter -Limit 20)
+            $checked += $provider
+        } catch {
+            $reason = if (($_.FullyQualifiedErrorId -split ',')[0] -eq 'NoMatchingProvidersFound') { 'absent' } else { 'unavailable' }
+            $Skipped.Add("storage_provider:${provider}:$reason")
+        }
+    }
+    return @{ checked=$checked; events=@($events | Sort-Object TimeCreated -Descending | Select-Object -First 20) }
+}
+
+# Negative evidence requires complete mode lists for all active displays.
+function Get-Dci4kSupport {
+    param($Connections, $Displays)
+    $active = @($Connections | Where-Object { $_.active })
+    if (-not $active.Count) { return $null }
+    $complete = $true
+    foreach ($monitor in $active) {
+        $matchesForMonitor = @($Displays | Where-Object { $_.InstanceName -and $_.InstanceName -eq $monitor.instance })
+        if ($matchesForMonitor.Count -ne 1 -or -not $matchesForMonitor[0].MonitorSourceModes) {
+            $complete = $false
+            continue
+        }
+        foreach ($mode in $matchesForMonitor[0].MonitorSourceModes) {
+            if ($mode.HorizontalActivePixels -eq 4096 -and $mode.VerticalActivePixels -eq 2160) { return $true }
+            if ($mode.HorizontalActivePixels -le 0 -or $mode.VerticalActivePixels -le 0) { $complete = $false }
+        }
+    }
+    if ($complete) { return $false }
+    return $null
+}
+
 function Invoke-Domain {
     param([string]$Name, [scriptblock]$Body)
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -217,6 +257,11 @@ function Invoke-Domain {
                 $res.Remove('_status')
             } elseif ($skipped.Count -gt 0) {
                 $st = 'partial'
+            }
+        }
+        foreach ($mark in $skipped) {
+            if ($mark -like '*:timeout' -and $mark -notmatch '^(winnat|tailscale_version|tailscale_status):') {
+                Add-Finding 'P1' $Name 'CIM_QUERY_TIMEOUT' "CIM probe timed out ($mark)." ''
             }
         }
         return [ordered]@{
@@ -481,8 +526,10 @@ $report.domains['hardware_storage_bus'] = Invoke-Domain 'hardware_storage_bus' {
     })
 
     # WHEA-Logger (#17/#18/#19) + Storage I/O across NVMe, SATA AHCI, Intel VMD, Disk, NTFS
-    $whea = @(Get-AuditEvents -Filter @{LogName='System'; ProviderName='Microsoft-Windows-WHEA-Logger'; Id=17,18,19; StartTime=$lookbackStart} -Limit 20)
-    $storIo = @(Get-AuditEvents -Filter @{LogName='System'; ProviderName='stornvme','storahci','iaStorAC','iaStorVD','disk','Ntfs'; Id=7,51,55,129,153; StartTime=$lookbackStart} -Limit 20)
+    $hardware = Get-StorageEvents -Providers 'Microsoft-Windows-WHEA-Logger' -Ids 17,18,19 -Since $lookbackStart -Skipped $skipped
+    $storage = Get-StorageEvents -Providers 'stornvme','storahci','iaStorAC','iaStorVD','disk','Ntfs' -Ids 7,51,55,129,153 -Since $lookbackStart -Skipped $skipped
+    $whea = $hardware.events
+    $storIo = $storage.events
 
     if ($whea.Count -gt 0) {
         Add-Finding 'P0' 'hardware_storage_bus' 'WHEA_HARDWARE_ERRORS' "Detected $($whea.Count) WHEA-Logger hardware/PCIe/CPU errors in last ${LookbackHours}h." "Latest=$($whea[0].TimeCreated.ToString('o')) #$($whea[0].Id)"
@@ -492,6 +539,7 @@ $report.domains['hardware_storage_bus'] = Invoke-Domain 'hardware_storage_bus' {
     }
 
     $batCim = Invoke-CimSafe -ClassName 'Win32_Battery'
+    if ($batCim.status -ne 'ok') { $skipped.Add("battery:$($batCim.status)") }
     $bat = if ($batCim.status -eq 'ok' -and $batCim.data.Count -gt 0) { $batCim.data[0] } else { $null }
     $batStatic = $null
     $batFull = $null
@@ -501,6 +549,8 @@ $report.domains['hardware_storage_bus'] = Invoke-Domain 'hardware_storage_bus' {
         } else {
             $bsCim = Invoke-CimSafe -Namespace 'root\wmi' -ClassName 'BatteryStaticData'
             $bfCim = Invoke-CimSafe -Namespace 'root\wmi' -ClassName 'BatteryFullChargedCapacity'
+            if ($bsCim.status -ne 'ok') { $skipped.Add("battery_static:$($bsCim.status)") }
+            if ($bfCim.status -ne 'ok') { $skipped.Add("battery_full:$($bfCim.status)") }
             if ($bsCim.status -eq 'ok' -and $bsCim.data.Count -gt 0) { $batStatic = $bsCim.data[0] }
             if ($bfCim.status -eq 'ok' -and $bfCim.data.Count -gt 0) { $batFull = $bfCim.data[0] }
         }
@@ -513,8 +563,9 @@ $report.domains['hardware_storage_bus'] = Invoke-Domain 'hardware_storage_bus' {
         _skipped             = $skipped.ToArray()
         disks                = $disks
         volumes              = $volumes
-        whea_error_count     = $whea.Count
-        storage_io_err_count = $storIo.Count
+        whea_error_count     = if ($hardware.checked.Count) { $whea.Count } else { $null }
+        storage_providers_checked = $storage.checked
+        storage_io_err_count = if ($storage.checked.Count) { $storIo.Count } else { $null }
         battery              = if ($bat) {
             [ordered]@{
                 status_code      = (Parse-IntOrNull $bat.BatteryStatus)
@@ -535,7 +586,7 @@ $report.domains['memory_cpu_thermals_power'] = Invoke-Domain 'memory_cpu_thermal
     $skipped = New-Object System.Collections.Generic.List[string]
     $memCim = Invoke-CimSafe -ClassName 'Win32_PerfFormattedData_PerfOS_Memory'
     $memPerf = if ($memCim.status -eq 'ok' -and $memCim.data.Count -gt 0) { $memCim.data[0] } else { $null }
-    if ($memCim.status -eq 'timeout') { Add-Finding 'P1' 'memory_cpu_thermals_power' 'CIM_QUERY_TIMEOUT' 'Win32_PerfFormattedData_PerfOS_Memory timed out.' '' }
+    if ($memCim.status -ne 'ok') { $skipped.Add("memory:$($memCim.status)") }
 
     $totalRamGb = if ($os -and $os.TotalVisibleMemorySize) { [math]::Round($os.TotalVisibleMemorySize / 1MB, 1) } else { $null }
     $freeRamGb  = if ($os -and $os.FreePhysicalMemory) { [math]::Round($os.FreePhysicalMemory / 1MB, 1) } else { $null }
@@ -556,7 +607,15 @@ $report.domains['memory_cpu_thermals_power'] = Invoke-Domain 'memory_cpu_thermal
     $cpuPerfCim = Invoke-CimSafe -ClassName 'Win32_PerfFormattedData_Counters_ProcessorInformation' -Filter "Name='_Total'"
     $cpuPerf = if ($cpuPerfCim.status -eq 'ok' -and $cpuPerfCim.data.Count -gt 0) { $cpuPerfCim.data[0] } else { $null }
     $logicalCpus = [Math]::Max(1, [Environment]::ProcessorCount)
-    $baseMhz = if ($cpu) { [int]$cpu.MaxClockSpeed } else { 0 }
+    $baseMhz = if ($cpu -and $cpu.MaxClockSpeed -gt 0) { [int]$cpu.MaxClockSpeed } else { $null }
+    if ($null -eq $baseMhz) {
+        $why = if ($cpuCim.status -eq 'ok') { 'unavailable' } else { $cpuCim.status }
+        $skipped.Add("cpu:$why")
+    }
+    if (-not $cpuPerf) {
+        $why = if ($cpuPerfCim.status -eq 'ok') { 'unavailable' } else { $cpuPerfCim.status }
+        $skipped.Add("cpu_perf:$why")
+    }
     $pctPerf = if ($cpuPerf) { [double]$cpuPerf.PercentProcessorPerformance } else { $null }
     $trueMhz = if ($baseMhz -gt 0 -and $null -ne $pctPerf) { [math]::Round($baseMhz * $pctPerf / 100.0) } else { $null }
     $cpuUtil = if ($cpuPerf) { [double]$cpuPerf.PercentProcessorUtility } elseif ($cpu -and $null -ne $cpu.LoadPercentage) { [double]$cpu.LoadPercentage } else { $null }
@@ -956,7 +1015,7 @@ $report.domains['gpu_display_multimedia'] = Invoke-Domain 'gpu_display_multimedi
     # Monitors & EDID out-of-range check (root\wmi requires Admin)
     $monitors = 'skipped_nonadmin'
     $edidModes = 'skipped_nonadmin'
-    $anyMonitorSupportsDci4k = $false
+    $anyMonitorSupportsDci4k = $null
     if (-not $isAdmin) {
         $skipped.Add('monitors_edid_wmi:skipped_nonadmin')
     } else {
@@ -974,11 +1033,13 @@ $report.domains['gpu_display_multimedia'] = Invoke-Domain 'gpu_display_multimedi
         if ($edidCim.status -eq 'ok') {
             $edidModes = @{}
             foreach ($em in $edidCim.data) {
-                $maxW = ($em.MonitorSourceModes | Measure-Object -Property HorizontalActivePixels -Maximum).Maximum
-                $maxH = ($em.MonitorSourceModes | Measure-Object -Property VerticalActivePixels -Maximum).Maximum
-                $edidModes[$em.InstanceName] = "${maxW}x${maxH}"
-                if ($maxW -ge 4096 -and $maxH -ge 2160) { $anyMonitorSupportsDci4k = $true }
+                $largest = $em.MonitorSourceModes | Sort-Object HorizontalActivePixels, VerticalActivePixels -Descending | Select-Object -First 1
+                if ($largest -and $em.InstanceName) {
+                    $edidModes[$em.InstanceName] = "$($largest.HorizontalActivePixels)x$($largest.VerticalActivePixels)"
+                }
             }
+            $anyMonitorSupportsDci4k = Get-Dci4kSupport $monitors $edidCim.data
+            if ($null -eq $anyMonitorSupportsDci4k) { $skipped.Add('edid_modes:incomplete') }
         } else {
             $edidModes = $edidCim.status
             $skipped.Add("edid_wmi:$($edidCim.status)")
@@ -986,7 +1047,7 @@ $report.domains['gpu_display_multimedia'] = Invoke-Domain 'gpu_display_multimedi
     }
 
     foreach ($g in $gpus) {
-        if ($g.res_w -eq 4096 -and $g.res_h -eq 2160 -and -not $anyMonitorSupportsDci4k) {
+        if ($g.res_w -eq 4096 -and $g.res_h -eq 2160 -and $null -ne $anyMonitorSupportsDci4k -and $anyMonitorSupportsDci4k -eq $false) {
             Add-Finding 'P1' 'gpu_display_multimedia' 'DCI_4K_OUT_OF_RANGE_RISK' "Adapter $($g.name) is driving 4096x2160 (DCI 4K) while no connected monitor EDID advertises 4096x2160." ''
         }
     }
@@ -1004,6 +1065,7 @@ $report.domains['gpu_display_multimedia'] = Invoke-Domain 'gpu_display_multimedi
         nvidia_smi          = $nvData
         monitors            = $monitors
         edid_max_res        = $edidModes
+        dci4k_supported     = $anyMonitorSupportsDci4k
         session1_ccd_status = $s1Display
         overlay_bloat_procs = $overlayProcs
     }
@@ -1130,10 +1192,16 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
 
     # WinNAT / Hyper-V / WSL2 excluded TCP port ranges (locale-independent numeric pair parsing)
     $excludedRanges = @()
-    $excludedPortTotal = 0
+    $excludedPortTotal = $null
     if (Get-Command netsh.exe -EA SilentlyContinue) {
         $rNat = Invoke-BoundedCommand -FilePath 'netsh.exe' -ArgumentList @('interface','ipv4','show','excludedportrange','protocol=tcp') -TimeoutMs 4000
-        if (-not $rNat.timed_out -and $rNat.exit_code -eq 0) {
+        if ($rNat.timed_out) {
+            $skipped.Add('winnat:timeout')
+            Add-Finding 'P1' 'network_proxy_tls' 'WINNAT_TIMEOUT' 'Excluded TCP port query timed out.' ''
+        } elseif ($rNat.exit_code -ne 0 -or -not $rNat.stdout.Trim()) {
+            $skipped.Add('winnat:unavailable')
+        } else {
+            $excludedPortTotal = 0
             foreach ($line in ($rNat.stdout -split "`r?`n")) {
                 if ($line -match '^\s*(\d+)\s+(\d+)\s*') {
                     $sPort = [int]$Matches[1]; $ePort = [int]$Matches[2]
@@ -1147,7 +1215,7 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
                 }
             }
         }
-    }
+    } else { $skipped.Add('winnat:unavailable') }
 
     # Active IPv4 DNS servers (detect stale 127.0.0.1 / 198.18.x.x fake-IP DNS without local UDP/53 listener)
     $dnsServers = @()
@@ -1177,7 +1245,7 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
         $skipped.Add('http_probes:skipped_by_flag')
     } elseif (Get-Command curl.exe -EA SilentlyContinue) {
         $rDir = Invoke-BoundedCommand -FilePath 'curl.exe' -ArgumentList @('-q','-sS','-o','NUL','--max-time',"$ProbeTimeoutSec",'-w','code=%{http_code};total=%{time_total}s','http://www.msftconnecttest.com/connecttest.txt') -TimeoutMs ($ProbeTimeoutSec * 1000)
-        $probes['direct_ncsi'] = if ($rDir.timed_out) { 'timeout' } else { $rDir.stdout.Trim() }
+        $probes['direct_ncsi'] = if ($rDir.timed_out -or $rDir.exit_code -eq 28) { 'timeout' } else { $rDir.stdout.Trim() }
         if ($rDir.timed_out -or $rDir.exit_code -ne 0 -or $rDir.stdout -notmatch '^code=[1-5][0-9]{2};') {
             Add-Finding 'P1' 'network_proxy_tls' 'DIRECT_INTERNET_TIMEOUT' 'Direct HTTP NCSI probe failed or timed out.' $probes['direct_ncsi']
         }
@@ -1185,7 +1253,7 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
         $shouldProbeProxy = ($proxyEn -eq 1 -and $probeProxyUrl -and ($null -eq $proxyAlive -or $proxyAlive -eq $true))
         if ($shouldProbeProxy) {
             $rPrx = Invoke-BoundedCommand -FilePath 'curl.exe' -ArgumentList @('-q','-sS','-x',$probeProxyUrl,'-o','NUL','--max-time',"$ProbeTimeoutSec",'-w','code=%{http_code};total=%{time_total}s','https://www.gstatic.com/generate_204') -TimeoutMs ($ProbeTimeoutSec * 1000)
-            $probes['proxy_gstatic'] = if ($rPrx.timed_out) { 'timeout' } else { $rPrx.stdout.Trim() }
+            $probes['proxy_gstatic'] = if ($rPrx.timed_out -or $rPrx.exit_code -eq 28) { 'timeout' } else { $rPrx.stdout.Trim() }
             if ($rPrx.timed_out -or $rPrx.exit_code -ne 0 -or $rPrx.stdout -notmatch '^code=[1-5][0-9]{2};') {
                 if ($rPrx.timed_out -or $rPrx.exit_code -eq 28) {
                     Add-Finding 'P0' 'network_proxy_tls' 'BLACKHOLE_SYSTEM_PROXY' 'Proxied request timed out. Verify the upstream and local proxy separately.' $probes['proxy_gstatic']
@@ -1276,7 +1344,7 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
         proxy_env_vars        = $proxyEnv
         proxy_core_health     = $proxyCoreHealth
         proxy_config_traps    = $proxyConfigTraps
-        winnat_excluded_count = $excludedRanges.Count
+        winnat_excluded_count = if ($null -ne $excludedPortTotal) { $excludedRanges.Count } else { $null }
         winnat_excluded_ports = $excludedPortTotal
         dns_servers           = $dnsServers
         schannel_36876        = $schannelErr.Count
@@ -1300,22 +1368,34 @@ $report.domains['remote_access'] = Invoke-Domain 'remote_access' {
         }
     }
 
+    $skipped = New-Object System.Collections.Generic.List[string]
     $ts = 'not_installed'
     $tsExe = 'C:\Program Files\Tailscale\tailscale.exe'
     if (Test-Path $tsExe) {
         $rVer = Invoke-BoundedCommand -FilePath $tsExe -ArgumentList @('version') -TimeoutMs 4000
         $rSt  = Invoke-BoundedCommand -FilePath $tsExe -ArgumentList @('status','--json') -TimeoutMs 5000
+        $tsVersion = $null
+        if ($rVer.timed_out) {
+            $skipped.Add('tailscale_version:timeout')
+            Add-Finding 'P1' 'remote_access' 'TAILSCALE_TIMEOUT' 'Tailscale version query timed out.' ''
+        } elseif ($rVer.exit_code -ne 0 -or -not $rVer.stdout.Trim()) {
+            $skipped.Add('tailscale_version:unavailable')
+        } else {
+            $tsVersion = ($rVer.stdout -split "`n")[0].Trim()
+        }
         if ($rSt.timed_out) {
-            $ts = [ordered]@{ version = ($rVer.stdout -split "`n")[0].Trim(); status = 'timeout' }
+            $skipped.Add('tailscale_status:timeout')
+            $ts = [ordered]@{ version = $tsVersion; status = 'timeout' }
             Add-Finding 'P1' 'remote_access' 'TAILSCALE_TIMEOUT' 'tailscale status --json timed out after 5s.' ''
         } elseif ($rSt.exit_code -eq 0 -and $rSt.stdout) {
             $j = $rSt.stdout | ConvertFrom-Json -EA SilentlyContinue
+            if (-not $j) { $skipped.Add('tailscale_status:invalid') }
             $healthArr = New-Object System.Collections.Generic.List[string]
             if ($j -and $j.Health) {
                 foreach ($h in $j.Health) { if ($h) { $healthArr.Add((Redact-Text ([string]$h))) } }
             }
             $ts = [ordered]@{
-                version       = ($rVer.stdout -split "`n")[0].Trim()
+                version       = $tsVersion
                 backend_state = if ($j) { $j.BackendState } else { 'parse_error' }
                 online        = if ($j -and $j.Self) { [bool]$j.Self.Online } else { $false }
                 health        = $healthArr.ToArray()
@@ -1324,11 +1404,13 @@ $report.domains['remote_access'] = Invoke-Domain 'remote_access' {
                 Add-Finding 'P1' 'remote_access' 'TAILSCALE_NOT_RUNNING' "Tailscale backend state is '$($j.BackendState)'." ''
             }
         } else {
-            $ts = [ordered]@{ version = ($rVer.stdout -split "`n")[0].Trim(); status_err = (Redact-Text $rSt.stderr) }
+            $skipped.Add('tailscale_status:unavailable')
+            $ts = [ordered]@{ version = $tsVersion; status_err = (Redact-Text $rSt.stderr) }
         }
     }
 
     return [ordered]@{
+        _skipped  = $skipped.ToArray()
         services  = $svcState
         tailscale = $ts
     }
@@ -1345,7 +1427,7 @@ $domErrs = @($report.domains.Values | Where-Object { $_.status -eq 'error' }).Co
 $domPartials = @($report.domains.Values | Where-Object { $_.status -eq 'partial' }).Count
 
 $report.summary = [ordered]@{
-    verdict         = if ($p0 -gt 0) { 'CRITICAL' } elseif ($p1 -gt 0 -or $domErrs -gt 0) { 'DEGRADED' } elseif ($p2 -gt 0) { 'HEALTHY_WITH_NOTES' } else { 'HEALTHY' }
+    verdict         = if ($p0 -gt 0) { 'CRITICAL' } elseif ($p1 -gt 0 -or $domErrs -gt 0) { 'DEGRADED' } elseif ($p2 -gt 0 -or $domPartials -gt 0) { 'HEALTHY_WITH_NOTES' } else { 'HEALTHY' }
     p0_critical     = $p0
     p1_warning      = $p1
     p2_info         = $p2

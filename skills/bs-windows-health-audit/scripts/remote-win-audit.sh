@@ -134,7 +134,7 @@ LOCAL_TMP="$(mktemp "${TMPDIR:-/tmp}/bs_win_audit.XXXXXX")"
 chmod 600 "$LOCAL_TMP"
 UPLOADED=0
 
-PS_DEL_B64="$(encode_ps_b64 "\$ProgressPreference='SilentlyContinue'; Remove-Item -LiteralPath (Join-Path \$env:USERPROFILE 'AppData\\Local\\Temp\\${RUN_ID}.ps1') -Force -ErrorAction Stop")"
+PS_DEL_B64="$(encode_ps_b64 "\$ProgressPreference='SilentlyContinue'; \$f = (Join-Path \$env:USERPROFILE 'AppData\\Local\\Temp\\${RUN_ID}.ps1'); if (Test-Path -LiteralPath \$f -ErrorAction Stop) { Remove-Item -LiteralPath \$f -Force -ErrorAction Stop }")"
 PS_MKDIR_B64="$(encode_ps_b64 "\$ProgressPreference='SilentlyContinue'; New-Item -ItemType Directory -Force -Path (Join-Path \$env:USERPROFILE 'AppData\\Local\\Temp') | Out-Null")"
 
 PS_RUN_CMD="\$ProgressPreference='SilentlyContinue'; & (Join-Path \$env:USERPROFILE 'AppData\\Local\\Temp\\${RUN_ID}.ps1') -LookbackHours ${LOOKBACK_HOURS} -ProbeTimeoutSec ${PROBE_TIMEOUT}"
@@ -155,8 +155,8 @@ trap cleanup EXIT
 ssh "${SSH_OPTS[@]}" -- "$HOST" "powershell -NoProfile -NonInteractive -EncodedCommand ${PS_MKDIR_B64}" >/dev/null
 
 # Upload script using relative path inside user profile (compatible with both SFTP-mode scp and legacy scp)
-scp -q "${SCP_OPTS[@]}" -- "$PS_SCRIPT" "${HOST}:${REMOTE_REL_SCP}"
 UPLOADED=1
+scp -q "${SCP_OPTS[@]}" -- "$PS_SCRIPT" "${HOST}:${REMOTE_REL_SCP}"
 
 # Execute read-only auditor via -EncodedCommand wrapper invoking the uploaded script
 ssh "${SSH_OPTS[@]}" -- "$HOST" "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ${PS_RUN_B64}" > "$LOCAL_TMP"
@@ -182,6 +182,87 @@ def unique(pairs):
     obj = dict(pairs)
     require(len(obj) == len(pairs))
     return obj
+
+
+def check_evidence(domains, prov, findings):
+    # A well-formed summary cannot substitute for the evidence behind it.
+    required = {
+        'os_boot_servicing': ['bitlocker', 'restore_point_count'],
+        'hardware_storage_bus': ['disks', 'whea_error_count', 'storage_io_err_count', 'storage_providers_checked'],
+        'memory_cpu_thermals_power': ['cpu_base_mhz', 'acpi_thermals'],
+        'services_startup_stability': ['scm_error_count'],
+        'drivers_pnp': ['error_device_count'],
+        'gpu_display_multimedia': ['vulkaninfo_status', 'nvidia_smi', 'session1_ccd_status',
+                                   'monitors', 'edid_max_res', 'dci4k_supported', 'watchdog_total'],
+        'security_updates': ['wu_fail_count'],
+        'network_proxy_tls': ['winnat_excluded_count', 'winnat_excluded_ports', 'http_probes'],
+        'remote_access': ['tailscale'],
+    }
+    restricted = {
+        'os_boot_servicing': {'bitlocker': 'bitlocker', 'restore_points': 'restore_point_count'},
+        'hardware_storage_bus': {'physical_disks_smart': 'disks'},
+        'memory_cpu_thermals_power': {'acpi_thermals': 'acpi_thermals'},
+        'gpu_display_multimedia': {'crash_dumps': 'watchdog_total', 'monitors_edid_wmi': 'monitors'},
+    }
+    require(type(prov['skip_gpu_wake']) is bool)
+    for name, row in domains.items():
+        codes = {(f['code'], f['severity']) for f in findings if f['domain'] == name}
+        if row['status'] == 'error':
+            require(('DOMAIN_PROBE_ERROR', 'P1') in codes)
+            continue
+        data, skipped = row['data'], row['skipped']
+        require(all(k in data for k in required[name]))
+        if not prov['is_admin']:
+            for probe, field in restricted.get(name, {}).items():
+                require(probe + ':skipped_nonadmin' in skipped and data[field] == 'skipped_nonadmin')
+        for mark in skipped:
+            if mark.endswith(':timeout'):
+                probe = mark.split(':')[0]
+                code = ('WINNAT_TIMEOUT' if probe == 'winnat' else
+                        'TAILSCALE_TIMEOUT' if probe.startswith('tailscale_') else 'CIM_QUERY_TIMEOUT')
+                require((code, 'P1') in codes)
+        if name == 'hardware_storage_bus':
+            checked = data['storage_providers_checked']
+            require(isinstance(checked, list) and len(set(checked)) == len(checked))
+            require(all(isinstance(p, str) and p for p in checked))
+            require(not any(m.startswith('storage_provider:' + p + ':') for m in skipped for p in checked))
+            if not checked:
+                require(data['storage_io_err_count'] is None and any(m.startswith('storage_provider:') for m in skipped))
+            else:
+                require(type(data['storage_io_err_count']) is int and data['storage_io_err_count'] >= 0)
+            if any(m.startswith('storage_provider:Microsoft-Windows-WHEA-Logger:') for m in skipped):
+                require(data['whea_error_count'] is None)
+        elif name == 'memory_cpu_thermals_power':
+            speed = data['cpu_base_mhz']
+            if any(m.startswith('cpu:') for m in skipped):
+                require(speed is None)
+            else:
+                require(type(speed) is int and speed > 0)
+        elif name == 'gpu_display_multimedia':
+            if prov['session_id'] == 0:
+                require('session1_ccd:skipped_session0' in skipped and data['session1_ccd_status'] == 'skipped_session0')
+            if not prov['is_admin'] or any(m.startswith(('edid_', 'monitors_wmi:')) for m in skipped):
+                require(data['dci4k_supported'] is None)
+            if any(code == 'DCI_4K_OUT_OF_RANGE_RISK' for code, _ in codes):
+                require(data['dci4k_supported'] is False and data['monitors'] and data['edid_max_res'])
+            for key, probe, code in [('vulkaninfo_status', 'vulkaninfo', 'VULKANINFO_HUNG'),
+                                     ('nvidia_smi', 'nvidia_smi', 'NVIDIA_SMI_HUNG')]:
+                if prov['skip_gpu_wake']:
+                    require(data[key] == 'skipped_gpu_wake' and probe + ':skipped_gpu_wake' in skipped)
+                require((data[key] == 'timeout') == ((code, 'P0') in codes))
+        elif name == 'network_proxy_tls':
+            probes = data['http_probes']
+            require(isinstance(probes, dict))
+            require((probes.get('proxy_gstatic') == 'timeout') == (('BLACKHOLE_SYSTEM_PROXY', 'P0') in codes))
+            if probes.get('direct_ncsi') == 'timeout':
+                require(('DIRECT_INTERNET_TIMEOUT', 'P1') in codes)
+            unavailable = any(m.startswith('winnat:') for m in skipped)
+            for key in ['winnat_excluded_count', 'winnat_excluded_ports']:
+                require(data[key] is None if unavailable else type(data[key]) is int and data[key] >= 0)
+        elif name == 'remote_access':
+            ts = data['tailscale']
+            if isinstance(ts, dict) and ts.get('status') == 'timeout':
+                require(('TAILSCALE_TIMEOUT', 'P1') in codes and 'tailscale_status:timeout' in skipped)
 
 
 def validate(report):
@@ -211,13 +292,14 @@ def validate(report):
         require(finding['domain'] in DOMAINS)
         require(all(isinstance(finding[k], str) and finding[k] for k in ('summary', 'code')))
         counts[finding['severity']] += 1
+    check_evidence(domains, prov, report['findings'])
     p0, p1, p2 = counts.values()
     summary = report['summary']
     for key, count in zip(('p0_critical', 'p1_warning', 'p2_info', 'domain_errors', 'domain_partials'),
                           (p0, p1, p2, errors, partials)):
         require(type(summary[key]) is int and summary[key] == count)
     verdict = ('CRITICAL' if p0 else 'DEGRADED' if p1 or errors
-               else 'HEALTHY_WITH_NOTES' if p2 else 'HEALTHY')
+               else 'HEALTHY_WITH_NOTES' if p2 or partials else 'HEALTHY')
     require(summary['verdict'] == verdict)
 
 

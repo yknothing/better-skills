@@ -2,7 +2,7 @@
 
 A curated toolkit of Agent Skills, built by studying top skill repositories across the industry.
 
-- **Status: Phase 2 shipped.** This repo currently ships 13 self-developed `SKILL.md` files plus 10 declared external references, a 59-pattern machine-readable library under `docs/patterns/`, a zero-dependency CLI (`bin/better-skills.js`) for installing skills, and mechanized repository checks: Gate 1 (`tools/validate.js`), Gate 2 (`tools/peer-review.js`), Gate 3 (`tools/pattern-alignment.js` + `tools/check-patterns.sh`), and Gate 4 evaluation-contract checks (`evaluation/harness/runner.js`). Gate 4 is explicitly `EVAL_SCHEMA_ONLY`; it does not verify behavior or artifacts. See [Roadmap](#roadmap) for what's deferred (agent execution / LLM judge / A/B tests / npm publish). Content claims that lack execution evidence are explicitly marked **TBD**.
+- **Local candidate.** This source tree contains 15 self-developed `SKILL.md` files plus 10 declared external references, a 61-pattern machine-readable library under `docs/patterns/`, a zero-dependency CLI (`bin/better-skills.js`) for installing skills, and mechanized repository checks: Gate 1 (`tools/validate.js`), Gate 2 (`tools/peer-review.js`), Gate 3 (`tools/pattern-alignment.js` + `tools/check-patterns.sh`), and Gate 4 evaluation-contract checks (`evaluation/harness/runner.js`). Gate 4 is explicitly `EVAL_SCHEMA_ONLY`; it does not verify behavior or artifacts. See [Roadmap](#roadmap) for what's deferred (agent execution / LLM judge / A/B tests / npm publish). Content claims that lack execution evidence are explicitly marked **TBD**.
 
 ## Skill namespace
 
@@ -10,9 +10,9 @@ Better-Skills self-developed skills use the `bs-` prefix, such as `bs-ui-master`
 
 ## What's actually in here today
 
-- **13 self-developed skills** under `skills/`: `bs-prdefine`, `bs-insight-product`, `bs-prospect-customer`, `bs-ui-master`, `bs-sw-master`, `bs-reflect-loop`, `bs-prose-master`, `bs-visual-article`, `bs-social-card`, `bs-skill-forge`, `bs-skill-auditor`, `bs-ppt-master`, `bs-uml-master`
+- **15 self-developed skills** under `skills/`: `bs-prdefine`, `bs-insight-product`, `bs-prospect-customer`, `bs-ui-master`, `bs-sw-master`, `bs-reflect-loop`, `bs-prose-master`, `bs-visual-article`, `bs-social-card`, `bs-skill-forge`, `bs-skill-auditor`, `bs-ppt-master`, `bs-uml-master`, `bs-goal-loop`, `bs-windows-health-audit`
 - **10 external references** declared in `external/sources.yaml` (`brainstorming`, `pptx`, `grill-me`, `grilling`, `writing-great-skills`, `learn-skill`, `emil-design-eng`, `review-animations`, `animation-vocabulary`, `show-me`); `bash tools/sync.sh` clones the upstream repos and symlinks them under `external/`
-- **Pattern library** at `docs/patterns/README.md` — 59 named patterns, each backed by a machine-readable per-pattern file
+- **Pattern library** at `docs/patterns/README.md` — 61 named patterns, each backed by a machine-readable per-pattern file
 - **Research notes** at `docs/research/` — analysis of 12 top skill repositories, including [`mattpocock-analysis.md`](docs/research/mattpocock-analysis.md), [`learn-skill-analysis.md`](docs/research/learn-skill-analysis.md), and [`emilkowalski-analysis.md`](docs/research/emilkowalski-analysis.md). Other citations are missing today and will be added in Phase 3.
 - **Domain insights** at `docs/insights/` — verdicts on domain propositions, produced by a parallel expert-roundtable format (independent viewpoints + a red team + a moderator's cross-adjudication). Unlike `docs/research/`, the subject is a claim about a domain, not a skill repository. Entries: [`ppt-attention-ledger.md`](docs/insights/ppt-attention-ledger.md) (attention as a bid, not a managed resource) and [`ppt-architecture.md`](docs/insights/ppt-architecture.md) (the argument-and-exhibits foundation now incorporated into `bs-ppt-master`).
 - **Tooling**: `tools/validate.sh` (Gate 1), `tools/peer-review.js` (Gate 2), `tools/pattern-alignment.js` (Gate 3), `evaluation/harness/runner.js` (Gate 4 deterministic package/prompt checks), and `tools/sync.sh` (external sync). Gate 4 does not yet run an agent, open PPTX artifacts, use an LLM judge, or perform A/B tests.
@@ -47,6 +47,9 @@ Better-Skills self-developed skills use the `bs-` prefix, such as `bs-ui-master`
 | 20 | `emil-design-eng` | Reference | deep | Design |
 | 21 | `review-animations` | Reference | standard | Design |
 | 22 | `animation-vocabulary` | Reference | lightweight | Design |
+| 23 | `show-me` | Reference | lightweight | General |
+| 24 | `bs-goal-loop` | Build | deep | General |
+| 25 | `bs-windows-health-audit` | Build | standard | Engineering |
 
 `Strategy: Build` means the skill is implemented in this repo (`skills/<name>/SKILL.md`). `Strategy: Reference` means we curate the upstream skill via `external/sources.yaml` and pull it on demand. `grill-me` is a user-invoked wrapper that delegates to the model-invoked `grilling`; both come from [mattpocock/skills](https://github.com/mattpocock/skills) and must be synced together. `writing-great-skills` is a reference skill (no steps, all in `GLOSSARY.md`) covering skill-writing vocabulary. `learn-skill` is a CE-style exhaustive sample from [koganei/learn-anything-skill](https://github.com/koganei/learn-anything-skill), kept as a deep-tier reference of the "exhaustive spec" school. Motion craft references (`emil-design-eng`, `review-animations`, `animation-vocabulary`) come from [emilkowalski/skills](https://github.com/emilkowalski/skills) and pair with Build skill `bs-ui-master` — see [`docs/research/emilkowalski-analysis.md`](docs/research/emilkowalski-analysis.md).
 
@@ -69,6 +72,8 @@ Gate 4 currently verifies Skill packaging plus prompt schema and happy/edge/adve
 | Motion effect naming | `animation-vocabulary` (Reference) |
 | Social Media Cards | `bs-social-card` |
 | Writing (general) | `bs-prose-master` |
+| Bounded goal tracking | `bs-goal-loop` |
+| Windows health and connectivity checks | `bs-windows-health-audit` |
 | Brainstorming | `brainstorming` (Reference) |
 | Article Illustration | `bs-visual-article` |
 | PPT creation, revision, template filling, enhancement, detail, and delivery orchestration | `bs-ppt-master` |
@@ -84,7 +89,7 @@ The CLI is shipped as the npm package [`@yknothing/better-skills`](https://www.n
 > **Requires**: Node.js 18+, `git` (for cloning external skills), network access on first external-skill install.
 
 ```bash
-# List all skills in the registry (13 self-developed + 10 external references)
+# List all skills in the registry (15 self-developed + 10 external references)
 npx @yknothing/better-skills list
 
 # Install a skill into your Claude Code skills directory
@@ -135,13 +140,13 @@ npm publish --access public
 
 ```
 better-skills/
-├── skills/                # Self-developed skills (13 today)
+├── skills/                # Self-developed skills (15 today)
 ├── external/sources.yaml  # Declared external skill sources
 ├── skills.json            # Canonical registry
 ├── docs/
 │   ├── research/          # Analysis of 12 top skill repos (citations TBD)
 │   ├── insights/          # Domain-proposition verdicts (expert-roundtable format)
-│   ├── patterns/          # Pattern library (59 per-pattern files + README index)
+│   ├── patterns/          # Pattern library (61 per-pattern files + README index)
 │   └── reviews/           # Skill review and acceptance records
 ├── evaluation/            # Deterministic Gate 4 harness + prompt datasets
 ├── tools/                 # validate.sh (Gate 1) + sync.sh (external sync)

@@ -24,10 +24,23 @@ class Reports(unittest.TestCase):
         self.doc = dict(
             schema_version='1.2', mode='read-only',
             provenance=dict(hostname='demo', current_user='sample', os_caption='Windows',
-                            os_build='123', uptime_hours=1, is_admin=False, session_id=0),
+                            os_build='123', uptime_hours=1, is_admin=True, session_id=1, skip_gpu_wake=False),
             domains={d: dict(status='ok', skipped=[], data={'count': 0}, elapsed_ms=1) for d in DOMAINS},
             findings=[], summary=dict(verdict='HEALTHY', p0_critical=0, p1_warning=0,
                                       p2_info=0, domain_errors=0, domain_partials=0))
+
+        for domain, fields in zip(DOMAINS, [
+            dict(bitlocker=[], restore_point_count=0),
+            dict(disks=[], storage_io_err_count=0, storage_providers_checked=['disk'], whea_error_count=0),
+            dict(cpu_base_mhz=2000, acpi_thermals=[]),
+            dict(scm_error_count=0), dict(error_device_count=0),
+            dict(vulkaninfo_status='ok', nvidia_smi='not_present', session1_ccd_status='interactive_session',
+                 monitors=[], edid_max_res={}, dci4k_supported=None, watchdog_total=0),
+            dict(wu_fail_count=0),
+            dict(http_probes={}, winnat_excluded_count=0, winnat_excluded_ports=0),
+            dict(tailscale='not_installed')
+        ]):
+            self.doc['domains'][domain]['data'] = fields
 
     def read_report(self, content=None):
         self.path.write_text(content if content is not None else json.dumps(self.doc))
@@ -36,7 +49,7 @@ class Reports(unittest.TestCase):
 
     def test_valid_partial_and_private_mode(self):
         self.doc['domains'][DOMAINS[0]].update(status='partial', skipped=['unavailable'])
-        self.doc['summary']['domain_partials'] = 1
+        self.doc['summary'].update(domain_partials=1, verdict='HEALTHY_WITH_NOTES')
         result = self.read_report()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('unavailable', result.stdout)
@@ -69,6 +82,49 @@ class Reports(unittest.TestCase):
         self.dest.symlink_to(target)
         self.assertNotEqual(self.read_report().returncode, 0)
         self.assertEqual(target.read_text(), 'original')
+
+    def test_valid_complete(self):
+        self.assertEqual(self.read_report().returncode, 0)
+
+    def test_privilege_and_session_require_evidence(self):
+        for key, value in [('is_admin', False), ('session_id', 0), ('skip_gpu_wake', True)]:
+            with self.subTest(key=key):
+                original = self.doc['provenance'][key]
+                self.doc['provenance'][key] = value
+                self.assertNotEqual(self.read_report().returncode, 0)
+                self.doc['provenance'][key] = original
+
+    def test_rejects_timeouts_without_findings(self):
+        for index, key, value in [(5, 'vulkaninfo_status', 'timeout'), (5, 'nvidia_smi', 'timeout'),
+                                  (7, 'http_probes', {'proxy_gstatic': 'timeout'}),
+                                  (8, 'tailscale', {'status': 'timeout'})]:
+            with self.subTest(key=key):
+                data = self.doc['domains'][DOMAINS[index]]['data']
+                saved = data[key]
+                data[key] = value
+                self.assertNotEqual(self.read_report().returncode, 0)
+                data[key] = saved
+
+    def test_skipped_checks_cannot_report_clean_zeros(self):
+        for index, mark, key in [(1, 'storage_provider:disk:unavailable', 'storage_providers_checked'),
+                                 (2, 'cpu:timeout', 'cpu_base_mhz'), (7, 'winnat:timeout', 'winnat_excluded_count')]:
+            with self.subTest(key=key):
+                row = self.doc['domains'][DOMAINS[index]]
+                row.update(status='partial', skipped=[mark])
+                row['data'][key] = [] if index == 1 else 0
+                self.doc['summary'].update(domain_partials=1, verdict='HEALTHY_WITH_NOTES')
+                self.assertNotEqual(self.read_report().returncode, 0)
+                row.update(status='ok', skipped=[])
+                row['data'][key] = ['disk'] if index == 1 else 2000 if index == 2 else 0
+
+    def test_unknown_edid_cannot_support_a_warning(self):
+        self.doc['findings'] = [dict(domain=DOMAINS[5], code='DCI_4K_OUT_OF_RANGE_RISK',
+                                     severity='P1', summary='unsupported mode')]
+        self.doc['summary'].update(verdict='DEGRADED', p1_warning=1)
+        self.assertNotEqual(self.read_report().returncode, 0)
+
+    def test_cleanup_is_armed_before_upload(self):
+        self.assertLess(WRAPPER.index('UPLOADED=1'), WRAPPER.index('scp -q'))
 
     def test_proxy_privacy_contract(self):
         self.assertNotIn('--ssl-no-revoke', COLLECTOR)
