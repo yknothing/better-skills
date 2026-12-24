@@ -178,7 +178,7 @@ DO NOT deliver edited text without completing the Step 4 checklist. Any unresolv
 
 ## Worked Example (Mode B: Chinese AI-Draft De-Slop)
 
-**Before (second-order folksy + preachy slop, ~108 Chinese chars):**
+**Before (second-order folksy + preachy slop, 98 body characters including punctuation):**
 > ### 三、把活交给 AI 之后，小心自己不会看货了
 > 聊到这里，有一句职场大实话得摊开说：外包久了不是省时间，而是让你把判断力拱手让人。真正让人心里不慌的，无非是手头那点真经验、对结果的较真劲儿，以及别人对你的信任。这些东西 AI 替不了，也拿不走。
 

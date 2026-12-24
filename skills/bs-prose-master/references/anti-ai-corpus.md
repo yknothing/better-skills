@@ -32,8 +32,8 @@ These examples show how to preserve the original meaning. Ask for context if a s
 
 | Flagged Expression | Failure Class | Clean Rewrite |
 |---|---|---|
-| `人守两端，警惕「验货悖论」` | First-order coined concept + preachy warning | `如何保持判断力` |
-| `什么才能跟人走` | Mentor-tone aphoristic heading | `过度依赖单一工具的风险` |
+| `人守两端，警惕「验货悖论」` | First-order coined concept + preachy warning | Ask what the two ends are and which inspection problem the heading describes |
+| `什么才能跟人走` | Mentor-tone aphoristic heading | Ask what the author means by “跟人走” before naming a subject |
 | `硬交付物` | Coined pseudo-professional jargon | Use the stated output name or ask which deliverable the author means |
 | `（6 条带走）` | Self-media listicle takeaway tag | Delete the tag; let the content carry its own weight |
 | `把活交给 AI 之后，小心自己不会看货了` | Second-order folksy metaphor mismatch + `小心…` warning heading | `把工作交给 AI 后，如何保持判断力` |
@@ -42,7 +42,7 @@ These examples show how to preserve the original meaning. Ask for context if a s
 | `工具半年一换，什么能留下来` | Vague AI sentimental phrasing (`留下来`) | `工具半年一换，什么能长期保留` |
 | `今年就能动手的几件具体事` | Unnatural colloquial collocation (`具体事`) | `今年可以着手的几件事` |
 | `本刊分析` / `本刊依据原文自绘` | Stiff legacy-media self-reference (`本刊`) in modern blogs/columns | Keep publication credit when accurate. Otherwise ask who produced the analysis or figure before changing the attribution |
-| `说白了，这次故障本质上就是告警闭环没打通` | Second-order filler (`说白了`) + first-order vapor (`本质上`/`闭环`/`打通`) | `这次故障与告警处理流程有关。[AMBIGUOUS: 哪个环节出了问题？]` |
+| `说白了，这次故障本质上就是告警闭环没打通` | Second-order filler (`说白了`) + first-order vapor (`本质上`/`闭环`/`打通`) | `这次故障是告警处理流程不完整造成的。[AMBIGUOUS: 哪个环节出了问题？]` |
 | `Here's the brutal truth: most teams aren't failing at AI — they're failing at mindset. Read that again.` | English second-order broetry + contrast frame + mic-drop | `Most teams struggle with how they think about AI.` |
 
 **Literal / valid exceptions (do NOT flag mechanically):**
