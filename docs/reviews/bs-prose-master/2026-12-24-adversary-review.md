@@ -5,71 +5,34 @@
 **Skill**: bs-prose-master
 **HUMAN_VERIFIED**: false
 **Scope Contract Version**: 1
-**Reviewed Revision**: cd1931b8fe267735eca0bcb3365a755c41fdeab6
-**Reviewed Skill SHA-256**: a6ba60a838763d1b48e28e29eb4335b8cabebc773989394769b09db1a03df16c
-**Reviewed Manifest SHA-256**: 16c8f64879d20d9abcceed9ef37fcc7111a52cb51a605cc3e038edf8922b3c73
+**Reviewed Revision**: 8c459a1835f3e4faafb62c23294a30304798e704
+**Reviewed Skill SHA-256**: f4c17b1d9d11cae868e9d92a9b61a38f9052d986c71207a788a83b150dfb8990
+**Reviewed Manifest SHA-256**: 414afb935c02a05229fc675c9787d34571abd213d371b1d3ab189ca60ef463be
 
 ## Summary
 
-I retested two high-severity and three medium-severity findings against the written contract. The most serious risk was introducing an invented cause into a report. The rules and cases address all five defects. One low-severity coverage gap remains. Repeated model behavior remains unverified.
+I retested one low-severity finding about unwanted length reports in copy-only edits. Both affected instructions now preserve the requested delivery format. I found no remaining blocker in the reviewed material.
 
 ## Evidence Reviewed
 
-Full manifest receipt `16c8f64879d20d9abcceed9ef37fcc7111a52cb51a605cc3e038edf8922b3c73` was received and independently verified.
+Full manifest receipt `414afb935c02a05229fc675c9787d34571abd213d371b1d3ab189ca60ef463be` was received and independently verified.
 
-I compared each of the eight files with its Git blob using `git show`, recalculated the file digests and recomputed the complete manifest with Python SHA-256. Both JSON files parsed and `node --check` succeeded on all four JavaScript files.
-
-- `skills/bs-prose-master/SKILL.md` and `skills/bs-prose-master/references/anti-ai-corpus.md` supplied the rules and examples. The worked edit measures 98 and 71 body characters including punctuation.
-- `skills.json` and `evaluation/datasets/batch-1-test-prompts.json` register the standard tier and eight cases. I checked the human voice and legal qualifier cases against the domain rules, the bilingual and AI editing cases against the language and tone constraints, the title case against the protected span, and the three factual cases against the gap check.
-- `evaluation/harness/runner.js` and `evaluation/harness/test-runner-scope.js` distinguish schema checks from behavior. Running `node evaluation/harness/runner.js --skill bs-prose-master` returned 16 passing Gate 1 checks and eight complete prompts. Evidence scope was EVAL_SCHEMA_ONLY. Behavioral verdict was NOT_RUN.
-- `tools/peer-review.js` and `tools/test-peer-review-scope.js` define the receipt and disposition checks.
+- I recalculated the receipt and all eight file digests with Python `hashlib.sha256`, compared the files with `git show` at the recorded revision, and checked the embedded skill body. The description has 302 characters. I counted 98 and 75 body characters in the worked example, including punctuation.
+- I read `skills/bs-prose-master/SKILL.md`, `skills/bs-prose-master/references/anti-ai-corpus.md`, `skills.json` and `evaluation/datasets/batch-1-test-prompts.json`. I traced all nine prose cases against the instructions. A vague onboarding gap warrants a separate question, a possible delay in a named step needs none, and a title-only request cannot turn the protected line about inspecting goods into a new lesson. The bilingual check covers connectors and the final clause. The policy example stops at flagging.
+- I read `tools/peer-review.js`, `tools/test-peer-review-scope.js`, `evaluation/harness/runner.js` and `evaluation/harness/test-runner-scope.js`. Both `node tools/test-peer-review-scope.js` and `node evaluation/harness/test-runner-scope.js` passed.
+- `bash tools/validate.sh skills/bs-prose-master/` passed 16 checks, including the resource link and five pattern references. `node evaluation/harness/runner.js --skill bs-prose-master` reported nine well-formed cases, `EVAL_SCHEMA_ONLY` and behavior `NOT_RUN`. I did not execute a separate editing agent or compare a baseline.
 
 ## Findings
 
-### F1: A rewrite supplied missing facts [HIGH] [RESOLVED]
+### F1: Copy-only tightening could append counts [LOW] [RESOLVED]
 
-**Location**: SKILL.md lines 19 and 137, references/anti-ai-corpus.md lines 29–46, evaluation/datasets/batch-1-test-prompts.json lines 115–119.
-**Exploit scenario**: Give the editor a draft with a relative date and an unspecified alerting failure. The earlier examples introduced a year, a duration and a routing fault absent from the draft.
-**Root cause**: The reference gave concrete replacements even when the source did not identify the actor or mechanism.
-**Suggested fix**: Preserve the relative date and causal claim, ask about missing context and retain the source's uncertainty. I compared the revised examples against their source sentences. The two ambiguous headings now ask for context, the date remains relative, the outage retains its stated cause without an invented step, and the English example keeps the mindset claim. The new prose-missing-evidence case explicitly tests both the year and the qualifier.
-
-### F2: An exposed prompt was described as held out [MEDIUM] [RESOLVED]
-
-**Location**: SKILL.md line 205, references/anti-ai-corpus.md lines 29–31, evaluation/datasets/batch-1-test-prompts.json lines 108–112.
-**Exploit scenario**: A reviewer could mistake a familiar bilingual memo and its answer cues for an independent generalization test.
-**Root cause**: The skill disclosed the test content while describing it as unseen. The corpus also claimed verification without a source.
-**Suggested fix**: Label the shared memo as a regression case and the examples as illustrative. I verified both labels and confirmed that the schema runner makes no behavioral claim.
-
-### F3: Preserving terminology alone could hide accidental translation [MEDIUM] [RESOLVED]
-
-**Location**: SKILL.md lines 22 and 139, evaluation/datasets/batch-1-test-prompts.json lines 94–98.
-**Exploit scenario**: Keep the English technical terms and translate the Chinese connectors or closing clause into English.
-**Root cause**: The previous example emphasized terms without specifying the finer language boundaries.
-**Suggested fix**: Check every connector and final clause. I compared a counterexample that translates 其次 into English with the updated prose-edge criterion. Both the criterion and the final checklist reject that edit, even with all technical terms intact.
-
-### F4: A new heading could invent a lesson from adjacent text [HIGH] [RESOLVED]
-
-**Location**: SKILL.md lines 116 and 137, evaluation/datasets/batch-1-test-prompts.json lines 122–126.
-**Exploit scenario**: A title-only edit turns a personal sentence about inspecting goods into a general claim that four tips cannot replace inspection.
-**Root cause**: The earlier instructions lacked an explicit evidence boundary for heading changes.
-**Suggested fix**: Require support for each new heading claim and copy protected text verbatim. I checked the false generalization against the revised rule and prose-hybrid-heading. The four items remain unspecified, so asking which items the author means is supported. The invented lesson fails the new rule even when the body remains untouched.
-
-### F5: A preserved hedge could hide an unknown process step [MEDIUM] [RESOLVED]
-
-**Location**: SKILL.md lines 19, 104–106, 118 and 137, evaluation/datasets/batch-1-test-prompts.json lines 115–119 and 129–140.
-**Exploit scenario**: Keep a relative date and hedge while dropping the unresolved question of which part of an alerting or onboarding process is incomplete. The opposite mistake is asking for a missing step when the writer already named it.
-**Root cause**: The earlier checklist allowed a fluent expression of uncertainty to stand in for identifying the specific gap.
-**Suggested fix**: Preserve time and uncertainty, then check what the surrounding text actually supports. I manually compared the revised criteria with three counterexamples. The alerting case needs a separate note while retaining 今年 and 可能. The onboarding case needs a separate question while retaining this week and might. The contract-sealing case already supplies the step and one-day estimate, so the new rule rejects a generic follow-up. No case permits inventing a cause.
-
-### F6: The copy-only exception has no dedicated regression [LOW] [OPEN]
-
-**Location**: SKILL.md lines 104, 118 and 137, evaluation/datasets/batch-1-test-prompts.json lines 83–142.
-**Exploit scenario**: A user requests only the edited text. An editor might append a diagnostic note even though the original uncertainty can be preserved faithfully.
-**Root cause**: The eight examples cover ordinary gap reporting and an already specific event. None explicitly requests copy only.
-**Suggested fix**: Include a copy-only variation in the next behavioral check. Verify that a faithful edit stays free of notes and that a genuinely blocking gap triggers clarification before editing.
+**Location**: SKILL.md lines 20, 118, 138 and 153.
+**Exploit scenario**: Ask for only the rewritten body of the worked example. The 98-to-75 character edit exceeds the 15 percent disclosure threshold, so the previous checklist could add unwanted commentary.
+**Root cause**: The checklist and tightening scenario previously omitted the exception in Hard Constraint 3.
+**Suggested fix**: Retain the revised exception in both places. I checked both lines with Python assertions, independently measured a 23.47 percent reduction and traced the contrasting instructions. The copy-only path keeps counts internal and ordinary tightening still reports both counts.
 
 ## Verdict
 
 **Verdict**: APPROVED
 
-Approval covers the written instructions and regression contracts. The counterexamples above were checked manually against the rules. I did not run an agent trial or establish stable adoption of those rules. Human sign-off remains pending.
+The checklist and the tightening example now agree with the copy-only rule. The reviewed text distinguishes factual gaps from ordinary uncertainty and protects authorship and language boundaries. This approval covers the reviewed instructions and integration only. Human sign-off and behavioral performance remain unverified.

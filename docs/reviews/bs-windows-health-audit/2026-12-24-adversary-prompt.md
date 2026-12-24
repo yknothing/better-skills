@@ -14,19 +14,19 @@ You are the **adversary reviewer** for the `bs-windows-health-audit` skill. Your
 Do not review only the embedded SKILL.md. Read every file in this manifest plus the actual command outputs you cite. The manifest binds the requested scope; it does not claim the files are correct.
 
 **Scope Contract Version**: 1
-**Reviewed Revision to record**: 38b93de1d057df18f491e5cdecbcaabc603fb220
-**Reviewed Skill SHA-256 to record**: 84299eda649c646fd9f8ac800c36289514c5c215ed4a6b5fa9cf71219dafad67
-**Reviewed Manifest SHA-256 to record**: 641f4d346c0da2c3b33687921e2fb3d9eff453b9cef4ca7f30a7cffd1f4e40e1
+**Reviewed Revision to record**: 8c459a1835f3e4faafb62c23294a30304798e704
+**Reviewed Skill SHA-256 to record**: c1afa71e20b4e364a8efc28fae5528cdcf6fd51f30b69d28971fc97354fd53d9
+**Reviewed Manifest SHA-256 to record**: e144d8488d5a3e66e2cff070a59c98a6f42fc3370362e8dd84bf65ea3656aef2
 
-- `evaluation/datasets/batch-1-test-prompts.json` — `ec17b1981c7de69880f427f372301a7a5182fa967626f374308bfa40897638c1`
+- `evaluation/datasets/batch-1-test-prompts.json` — `508aac9ba2b9ae61fa0cb482de14de63015ed6bd61b794b03cf685a8626e2020`
 - `evaluation/harness/runner.js` — `ee6e871ad26230c4073ba72151f1d6f5862c7c05074ba756bfe9b5e4e509f8f8`
 - `evaluation/harness/test-runner-scope.js` — `eaa773a660417049759c7e8831444a2ec5e6f73174487662018d6c2f556e879c`
 - `skills.json` — `eb4a14e5d56045240ba858396d7d08dfe2712f25929c196b15dacdfd6b590791`
-- `skills/bs-windows-health-audit/SKILL.md` — `84299eda649c646fd9f8ac800c36289514c5c215ed4a6b5fa9cf71219dafad67`
-- `skills/bs-windows-health-audit/references/finding-severity-rubric.md` — `f92984b2c15a2c416cab5a3c98f60eb03dde835b6f7f6da950fdaf392022033b`
+- `skills/bs-windows-health-audit/SKILL.md` — `c1afa71e20b4e364a8efc28fae5528cdcf6fd51f30b69d28971fc97354fd53d9`
+- `skills/bs-windows-health-audit/references/finding-severity-rubric.md` — `48d85277215fe5b6b6b27f1c9831c7e5c0be492b4d76dfc8119d87098cac34b8`
 - `skills/bs-windows-health-audit/references/remediation-playbooks.md` — `19ac3a716f36b333fc442bd1d5c5f1f8e15c9191c3c1e7d0a407245949f8f13a`
-- `skills/bs-windows-health-audit/scripts/remote-win-audit.sh` — `5566f4c49a733d8ca699ea08553476cd42b9f944334cf8e4aa18934392af2282`
-- `skills/bs-windows-health-audit/scripts/win-health-audit.ps1` — `7981c875fa3494aab5de1beba6877dbded509e77edcc4097527b1abe4a87e3c0`
+- `skills/bs-windows-health-audit/scripts/remote-win-audit.sh` — `cc5060df396d70c3ab4112cc9ffd922641db9f8cd237d84866d5491983bef5f0`
+- `skills/bs-windows-health-audit/scripts/win-health-audit.ps1` — `1c9a0c130e065581953443aebad609d46bea26046f736f0ba51a964cf5698a58`
 - `tools/peer-review.js` — `702587f408de2ff13cd994288e2b9a5da3ee2833ee9076c8ea1642670676307d`
 - `tools/test-peer-review-scope.js` — `4dc00dffb1d46b4feafc43a9c3819dbfe8c134921afd3795bcfe5ba3709eb3d8`
 
@@ -40,9 +40,9 @@ Do not review only the embedded SKILL.md. Read every file in this manifest plus 
 **Skill**: bs-windows-health-audit
 **HUMAN_VERIFIED**: false
 **Scope Contract Version**: 1
-**Reviewed Revision**: 38b93de1d057df18f491e5cdecbcaabc603fb220
-**Reviewed Skill SHA-256**: 84299eda649c646fd9f8ac800c36289514c5c215ed4a6b5fa9cf71219dafad67
-**Reviewed Manifest SHA-256**: 641f4d346c0da2c3b33687921e2fb3d9eff453b9cef4ca7f30a7cffd1f4e40e1
+**Reviewed Revision**: 8c459a1835f3e4faafb62c23294a30304798e704
+**Reviewed Skill SHA-256**: c1afa71e20b4e364a8efc28fae5528cdcf6fd51f30b69d28971fc97354fd53d9
+**Reviewed Manifest SHA-256**: e144d8488d5a3e66e2cff070a59c98a6f42fc3370362e8dd84bf65ea3656aef2
 
 ## Summary
 
@@ -50,7 +50,7 @@ Do not review only the embedded SKILL.md. Read every file in this manifest plus 
 
 ## Evidence Reviewed
 
-Full manifest receipt `641f4d346c0da2c3b33687921e2fb3d9eff453b9cef4ca7f30a7cffd1f4e40e1` was received and independently verified.
+Full manifest receipt `e144d8488d5a3e66e2cff070a59c98a6f42fc3370362e8dd84bf65ea3656aef2` was received and independently verified.
 
 (Then list the files and commands actually examined or rerun.)
 
@@ -97,7 +97,7 @@ Run deterministic, read-only, locale-independent health and network inspections 
 
 Load supporting files only when their phase or condition is active:
 
-- [scripts/win-health-audit.ps1](./scripts/win-health-audit.ps1) — read-only, locale-independent PowerShell 5.1/7+ JSON auditor covering 9 system/network domains with hard per-probe timeouts and best-effort redaction (Phase 1–2).
+- [scripts/win-health-audit.ps1](./scripts/win-health-audit.ps1) — read-only, locale-independent Windows PowerShell 5.1 JSON auditor covering 9 system/network domains with hard per-probe timeouts and best-effort redaction (Phase 1–2).
 - [scripts/remote-win-audit.sh](./scripts/remote-win-audit.sh) — Bash SSH runner using `scp` + `a short PowerShell wrapper` + `trap` cleanup to avoid Windows `cmd.exe` 8191-char and GBK stdin corruption (Phase 2).
 - [references/finding-severity-rubric.md](./references/finding-severity-rubric.md) — deterministic `P0`/`P1`/`P2`/`OK` grading rules and false-green prevention matrix (Phase 3).
 - [references/remediation-playbooks.md](./references/remediation-playbooks.md) — pre-flight-gated remediation playbooks for GPU/WDDM, external displays, fan/power tuning, boot blockers, and dead/blackhole proxies (Phase 4, only after operator approval).
@@ -158,21 +158,23 @@ If SSH fails with `banner exchange` timeout while TCP port 22 connects and ICMP/
 
 Execute the bundled read-only script across all 9 domains (`os_boot_servicing`, `hardware_storage_bus`, `memory_cpu_thermals_power`, `services_startup_stability`, `drivers_pnp`, `gpu_display_multimedia`, `security_updates`, `network_proxy_tls`, `remote_access`):
 
+Run from the directory containing this loaded `SKILL.md`. Use its own scripts, even when another copy is installed. The SSH runner invokes Windows PowerShell 5.1. PowerShell 7 compatibility requires separate validation.
+
 - **Remote host (from macOS/Linux via SSH):**
   ```bash
-  bash skills/bs-windows-health-audit/scripts/remote-win-audit.sh \
-    --host <ssh-host> \
+  bash ./scripts/remote-win-audit.sh \
+    --host "$SSH_HOST" --redact --skip-net --skip-gpu-wake \
     --out-json "$(mktemp -d)/win-audit.json"
   ```
-  Add `--jump <jump-host>` when traversing a LAN bastion, `--redact` when sanitizing IPs/hostnames/SSIDs, `--skip-gpu-wake` on battery laptops, or `--skip-net` on air-gapped hosts.
+  Set `SSH_HOST` to the approved alias. Remove `--skip-net` only if both direct and proxy checks are permitted. Keep `--skip-gpu-wake` on battery. Website failures alone do not establish a proxy timeout. Use `--jump` for an approved bastion.
 
 - **Local Windows host (PowerShell):**
   ```powershell
-  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\skills\bs-windows-health-audit\scripts\win-health-audit.ps1
+  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\scripts\win-health-audit.ps1 -Redact -SkipNetworkProbes -SkipGpuWake
   ```
 
 <HARD-GATE id="audit-evidence-complete">
-Do not diagnose root causes or propose fixes until the JSON audit completes (or any unreachable/timed-out domain is explicitly recorded with its exact failure reason). Inspect `provenance.is_admin`, `provenance.session_id`, and every domain's `status` before interpreting zero counts.
+Do not diagnose root causes or propose fixes until the JSON audit completes (or any unreachable/timed-out domain is explicitly recorded with its exact failure reason). Inspect `provenance.is_admin`, `provenance.session_id`, and every domain's `status` before interpreting zero counts. Report which storage providers were checked. HTTP probes measure connectivity only. Report unexpected HTTP statuses separately, including any non-204 proxy response. A 503 cannot establish service health or a proxy timeout. A null count or incomplete EDID is unknown. Only flag unsupported DCI 4K when complete active display evidence excludes that exact mode.
 </HARD-GATE>
 
 ## Phase 3: GRADE & REPORT — Classify Findings Honestly

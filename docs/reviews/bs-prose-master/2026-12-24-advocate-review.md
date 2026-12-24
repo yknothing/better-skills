@@ -5,49 +5,48 @@
 **Skill**: bs-prose-master
 **HUMAN_VERIFIED**: false
 **Scope Contract Version**: 1
-**Reviewed Revision**: cd1931b8fe267735eca0bcb3365a755c41fdeab6
-**Reviewed Skill SHA-256**: a6ba60a838763d1b48e28e29eb4335b8cabebc773989394769b09db1a03df16c
-**Reviewed Manifest SHA-256**: 16c8f64879d20d9abcceed9ef37fcc7111a52cb51a605cc3e038edf8922b3c73
+**Reviewed Revision**: 8c459a1835f3e4faafb62c23294a30304798e704
+**Reviewed Skill SHA-256**: f4c17b1d9d11cae868e9d92a9b61a38f9052d986c71207a788a83b150dfb8990
+**Reviewed Manifest SHA-256**: 414afb935c02a05229fc675c9787d34571abd213d371b1d3ab189ca60ef463be
 
 ## Executive Summary
 
-The editor now checks whether the draft supplies evidence for a vague claim while preserving the original degree of certainty. A missing process step warrants a separate editorial note, while ordinary uncertainty about a named event needs no extra question. I recommend this candidate for source registration, subject to the remaining release checks.
+I recommend accepting this revision for the source registry. The editor checks the author's evidence before sharpening a title or explaining a vague cause. The copy-only rule keeps editorial notes out of finished copy.
 
 ## Evidence Reviewed
 
-Full manifest receipt `16c8f64879d20d9abcceed9ef37fcc7111a52cb51a605cc3e038edf8922b3c73` was received and independently verified.
+Full manifest receipt `414afb935c02a05229fc675c9787d34571abd213d371b1d3ab189ca60ef463be` was received and independently verified.
 
-- I recomputed the eight file digests and the ordered manifest digest and checked the candidate bytes against Git. The embedded skill matches `skills/bs-prose-master/SKILL.md`.
-- I compared the skill and `references/anti-ai-corpus.md` with the prior draft. The revised incident example flags a missing step without supplying an invented duration or database fault. The time reference stays relative. The English example keeps the claim about mindset. The worked example retains the author's categorical claim and its body counts are 98 and 71 characters.
-- I checked the five patterns in `skills.json` and the eight prose cases in `evaluation/datasets/batch-1-test-prompts.json`. The visible Mode B example is now labeled a regression case. The revised missing-evidence case now also calls for a note outside the edit.
-- I compared Hard Constraint 2 and Steps 1, 3 and 4 with the two added contracts. In `prose-uncertain-process`, the editor keeps the time and hedge while asking which onboarding step is missing. In `prose-concrete-uncertainty`, the text already identifies the action and estimates the delay. No further question is required. Step 3 separately addresses requests for edited copy only.
-- I traced the two reported trial failures to the revised instructions and prompt expectations. The bilingual case now explicitly preserves the Chinese list markers and closing clause. The new hybrid case protects the exact warehouse sentence and forbids inferring a lesson about inspection from an adjacent slogan. Both changes are reflected in Step 4. I did not independently run a behavioral trial.
-- `bash tools/validate.sh skills/bs-prose-master/` passed 16 checks. `node evaluation/harness/runner.js --skill bs-prose-master` reported eight complete cases with `EVAL_SCHEMA_ONLY` and `NOT_RUN` for behavior.
-- `node evaluation/harness/test-runner-scope.js` and `node tools/test-peer-review-scope.js` passed. I checked the receipt requirements in `tools/peer-review.js`.
+- I compared all eight files with `git show` at the recorded revision and recomputed the file and manifest digests with Python. The prompt embeds the current `skills/bs-prose-master/SKILL.md`. I verified its links and counted 98 and 75 body characters in the worked example. The reduction exceeds 15%. The revised checklist and tightening scenario both honor Hard Constraint 3 by keeping these counts internal for copy-only requests.
+- I compared `skills/bs-prose-master/references/anti-ai-corpus.md` with the mode rules. The procurement example protects literal usage. The incident example puts the question about missing evidence outside the rewrite.
+- I checked the canonical path, standard tier and Batch 1 membership in `skills.json`. `node tools/pattern-alignment.js --strict` passed for all five declared patterns.
+- I traced nine cases in `evaluation/datasets/batch-1-test-prompts.json` through the instructions. The bilingual case protects connectors and the closing clause. The hybrid case protects the warehouse sentence even if the heading needs clarification.
+- I read `evaluation/harness/runner.js` and `evaluation/harness/test-runner-scope.js`. `node evaluation/harness/runner.js --skill bs-prose-master` reported 16 passing Gate 1 checks, nine complete cases, `EVAL_SCHEMA_ONLY` and behavior `NOT_RUN`. `node evaluation/harness/test-runner-scope.js` passed.
+- I checked the receipt rules in `tools/peer-review.js` and the stale and omitted file cases in `tools/test-peer-review-scope.js`. `node tools/test-peer-review-scope.js` passed.
 
 ## Dimension Scores
 
 | Dimension | Score | Key Strength | Key Concern |
-|---|---:|---|---|
-| Clarity of trigger description | 9/10 | Concrete editing verbs and translation exclusions | Mixed authorship can be implicit |
-| Hard rules / safety gates | 9/10 | Protects qualifiers, dates and attribution | Context still requires judgment |
-| Workflow correctness | 9/10 | Bounded repair with explicit tradeoffs | Multi-section drafts need careful routing |
-| Pattern application | 9/10 | Five documented patterns with concrete steps | Keep examples consistent across files |
-| Test prompt coverage | 8/10 | Paired gap cases limit unnecessary questions | Repeated behavior remains unverified |
-| Bundled resources | 8/10 | Examples cover literal use and safety warnings | Ambiguous headings still need author input |
-| Maintainability | 8/10 | One focused companion document | Shared examples need coordinated edits |
-| Production readiness | 8/10 | Stable identity with a complete source bundle | Human review and behavioral evidence remain separate |
+|-----------|------:|--------------|-------------|
+| Clarity of trigger description | 9/10 | Covers bilingual editing and excludes translation | Mixed authorship may need clarification |
+| Hard rules / safety gates | 9/10 | Preserves attribution, timing and protected clauses | Recognizing implied claims takes judgment |
+| Workflow correctness | 9/10 | One targeted repair limits repeated polishing | Long drafts may contain several unrelated gaps |
+| Pattern application | 9/10 | Mode determines when to load the corpus | Register still depends on audience |
+| Test prompt coverage | 8/10 | Includes gaps, named events and copy-only delivery | Format cases use different sources |
+| Bundled resources | 9/10 | Literal exceptions prevent mechanical substitutions | Most worked substitutions are in Chinese |
+| Maintainability | 8/10 | One focused companion reference | Examples and dataset expectations need joint review |
+| Production readiness | 8/10 | Registry and contract checks agree | Human sign-off and behavior remain unverified |
 
 ## Strongest Aspect
 
-A fluent paraphrase can hide missing evidence. The revised checklist asks the editor to look for supporting detail in the surrounding prose and make any gap visible without guessing a cause. The named-event counterexample also protects a short, complete update from needless follow-up questions.
+A possible one-day delay to a named task already tells the reader what might happen. A possible gap in onboarding leaves the affected task unknown. Steps 1 and 3 explain when to ask which task is missing, where to put the note and when to omit it.
 
 ## One Improvement
 
-Replay the same vague sentence with default output and with an explicit request for copy only. Check whether nonblocking notes stay outside the rewrite and whether the copy-only response avoids commentary when a faithful edit is possible.
+Run the same onboarding sentence twice, changing only the copy-only instruction. Check that both edits preserve the week and the hedge, and that only the ordinary response includes a separate question about the missing step.
 
 ## Verdict
 
 **Verdict**: PASS
 
-The revision addresses the missing-evidence concern at the instruction and evaluation-contract level while retaining the prior language and heading safeguards. This source review cannot establish stable behavior across runs. Human sign-off, installation and observed use require separate evidence.
+The instructions and nine prompt contracts support source registration. I did not install the skill, run an editing agent or measure performance against a baseline.
