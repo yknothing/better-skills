@@ -135,7 +135,7 @@ Verify every applicable item before delivering. (Pattern: `self-review-checklist
   - *Mode A*: `[VOICE]` markers preserved; tone, cadence, and stance still sound like the author.
   - *Mode B*: zero **unexamined** first-order or second-order tells (keep a flagged phrase only when literal domain usage or intentional genre register justifies it); output matches the section's target domain register.
 - [ ] **No invented content**: zero added statistics, quotes, names, workflow specifics, or fabricated foil stories; no substantive source claims dropped silently. Check each heading against the supplied claims. For each unresolved process or causal gap, verify the reader can see what remains unknown. A hedge alone does not identify the missing evidence.
-- [ ] **Length & domain boundaries**: requested length direction respected (any >15% de-slop shrinkage disclosed); legal/technical constraints honored.
+- [ ] **Length & domain boundaries**: respect the requested length direction and legal or technical constraints. Disclose reductions above 15% unless the user requests copy only.
 - [ ] **Bilingual integrity** (if applicable): compare the original and edited language sequence clause by clause, including connectors and final clauses. Repair any accidental translation.
 
 **Bounded retry policy:** If a checklist item fails, run **at most 1 targeted repair pass** touching only the failing passage (never re-polishing passing sentences). If constraints still conflict after 1 targeted repair, **stop** — do not silently ship a broken edit. Present the original passage alongside the closest draft, explicitly name which constraint could not be satisfied, explain the exact tradeoff, and ask which constraint the user wants to relax.
@@ -150,7 +150,7 @@ DO NOT deliver edited text without completing the Step 4 checklist. Any unresolv
 - **De-slop an AI draft (Mode B)**: Load [references/anti-ai-corpus.md](./references/anti-ai-corpus.md); audit headings, transitions, parables, and endings first, then rewrite in domain-appropriate prose without swinging into forced folksy slang or broetry.
 - **Edit a human-edited AI draft (Hybrid Mode)**: Tag human sections `[Mode A]` and synthetic framing `[Mode B]`.
 - **Rewrite for a different audience**: State *"Rewriting from [original] to [target]"*, restructure for the new reader's mental model in Pass 1, adjust vocabulary in Pass 2.
-- **Tighten wordy text**: Cut redundant ideas/paragraphs in Pass 1, compress clauses in Pass 2, report before/after length.
+- **Tighten wordy text**: Cut redundant ideas in Pass 1 and compress clauses in Pass 2. For copy-only requests, keep length counts internal, even for the 98-to-75-character example below. Otherwise report both counts.
 - **Article structure advice**: Pass 1 only — list what works, what stalls, proposed section order, and one clarifying question before editing.
 - **Bilingual (Chinese/English)**: Apply each language's own Pass 3 rules; keep established English technical terms intact; flag accidental register clashes.
 
