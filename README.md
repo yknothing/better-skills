@@ -2,7 +2,7 @@
 
 A curated toolkit of Agent Skills, built by studying top skill repositories across the industry.
 
-- **Local candidate.** This source tree contains 15 self-developed `SKILL.md` files plus 10 declared external references, a 61-pattern machine-readable library under `docs/patterns/`, a zero-dependency CLI (`bin/better-skills.js`) for installing skills, and mechanized repository checks: Gate 1 (`tools/validate.js`), Gate 2 (`tools/peer-review.js`), Gate 3 (`tools/pattern-alignment.js` + `tools/check-patterns.sh`), and Gate 4 evaluation-contract checks (`evaluation/harness/runner.js`). Gate 4 is explicitly `EVAL_SCHEMA_ONLY`; it does not verify behavior or artifacts. See [Roadmap](#roadmap) for what's deferred (agent execution / LLM judge / A/B tests / npm publish). Content claims that lack execution evidence are explicitly marked **TBD**.
+- **Source inventory.** This source tree contains 15 self-developed `SKILL.md` files plus 10 declared external references, a 61-pattern machine-readable library under `docs/patterns/`, a zero-dependency CLI (`bin/better-skills.js`) for installing skills, and mechanized repository checks: Gate 1 (`tools/validate.js`), Gate 2 (`tools/peer-review.js`), Gate 3 (`tools/pattern-alignment.js` + `tools/check-patterns.sh`), and Gate 4 evaluation-contract checks (`evaluation/harness/runner.js`). Gate 4 is explicitly `EVAL_SCHEMA_ONLY`; it does not verify behavior or artifacts. See [Roadmap](#roadmap) for what's deferred (agent execution / LLM judge / A/B tests / npm publish). Content claims that lack execution evidence are explicitly marked **TBD**.
 
 ## Skill namespace
 
@@ -162,7 +162,7 @@ This repo is honest about its phase. Progress against the published plan:
 | **0 — Integrity fixes** | ✅ complete | LICENSE; `validate.sh` `set -e` bug fixed; Potemkin dirs removed; unverified claims stripped; LLM-judge contradiction resolved |
 | **1.A — Bundled resources for 8 skills** | ✅ complete | Each skill grew a `references/`, `scripts/`, or `assets/` directory; main SKILL.md trimmed; tier + Test prompts unified |
 | **1.B — Unified gate / frontmatter conventions** | ✅ complete (in 1.A) | Single `<HARD-GATE>` syntax; consistent tier declaration; ≥3 test prompts per skill |
-| **1.C — Patterns library upgrade** | ✅ complete | 59 pattern files (22 active / 37 proposed) under `docs/patterns/`; `tools/check-patterns.sh` enforces 8 schema rules + ghost / orphan detection |
+| **1.C — Patterns library upgrade** | ✅ complete | 61 pattern files (26 active / 35 proposed) under `docs/patterns/`; `tools/check-patterns.sh` enforces 8 schema rules + ghost / orphan detection |
 | **1.D — `npx better-skills` CLI MVP** | ✅ complete | `add`, `list`, `remove`, `update`, `validate` subcommands; zero deps; copy semantics + manifest; `tools/test-cli.sh` covers adversarial and multi-generation migration cases |
 | **2.A — `validate.sh` rewrite** | ✅ complete | Real Gate 1 as `tools/validate.js` (16 checks: frontmatter schema, name/dir match, pattern-reference integrity, gate-syntax conformance, bundled-resource existence); `validate.sh` is now a backward-compat wrapper |
 | **2.B — Evaluation harness wiring** | ✅ complete | Gate 4 runner (`evaluation/harness/runner.js`) — deterministic graders (Gate 1 pass-rate, test-prompt structure, happy/edge/adversarial coverage); LLM-judge / A/B deferred to Round 3 |
@@ -173,7 +173,7 @@ This repo is honest about its phase. Progress against the published plan:
 
 - **Reference over rebuild** — If a skill is already excellent upstream, curate and sync; don't reimplement.
 - **Depth tiers** — `deep` (high-stakes, exhaustive precision), `standard` (principles + hard gates), `lightweight` (do one thing well).
-- **Batch iteration** — Batch 1 now contains 22 skills. Batch 2 / 3 remain frozen until every Batch 1 skill passes all 4 review gates.
+- **Batch iteration** — Batch 1 contains 25 skills. Batch 2 / 3 remain frozen until every Batch 1 skill passes all 4 review gates.
 - **Evidence over claims** — Quality numbers in this README must be backed by the evaluation pipeline. Anything not yet measured is marked TBD.
 
 ## License

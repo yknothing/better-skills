@@ -29,8 +29,8 @@ These triggers are documented as design intent, not as data we currently collect
 
 | Tier | When to Use | Example Candidates |
 |------|-------------|-------------------|
-| **Deep** | High frequency + high failure cost | bs-prdefine, bs-ui-master |
-| **Standard** | Normal frequency + moderate cost | bs-sw-master, bs-prose-master, bs-visual-article, bs-skill-auditor, bs-skill-forge |
+| **Deep** | High frequency + high failure cost | bs-prdefine, bs-ui-master, bs-goal-loop |
+| **Standard** | Normal frequency + moderate cost | bs-sw-master, bs-prose-master, bs-visual-article, bs-skill-auditor, bs-skill-forge, bs-windows-health-audit |
 | **Lightweight** | High frequency + low failure cost | bs-social-card |
 
 Tier is authoritative in `skills.json` and mirrored as a `# tier:` frontmatter comment; a structured YAML tier field remains deferred.
@@ -44,7 +44,7 @@ Every self-developed skill must pass the full 4-gate pipeline:
 3. **Pattern Alignment**: Does the skill correctly use patterns declared in `skills.json`? Does each declared pattern resolve to a documented entry under `docs/patterns/`? Run `node tools/pattern-alignment.js --strict` and `bash tools/check-patterns.sh`.
 4. **Baseline Test**: Run the deterministic contract checks with `node evaluation/harness/runner.js`. The current result is `EVAL_SCHEMA_ONLY`; it does not execute an agent or establish behavioral superiority over a no-skill baseline.
 
-Record all reviews in `docs/reviews/<skill-name>/YYYY-MM-DD-<role>-review.md`. The current review records are AI-generated initial drafts dated 2026-06-17; later iterations should add `HUMAN_VERIFIED` markers and re-run dates.
+Record all reviews in `docs/reviews/<skill-name>/YYYY-MM-DD-<role>-review.md`. Keep historical reviews. Record the review date and mark `HUMAN_VERIFIED` true only after human verification.
 
 External references use a separate registry contract: `tools/test-cli.sh` verifies source, path, identity, and batch membership. Their upstream behavior is not locally claimed as verified by this repository's Gate 4 harness.
 
@@ -52,11 +52,11 @@ External references use a separate registry contract: `tools/test-cli.sh` verifi
 
 | Directory | Purpose |
 |-----------|---------|
-| `skills/` | Self-developed skills (13 today) |
+| `skills/` | Self-developed skills (15 today) |
 | `external/sources.yaml` | Declared external skill sources |
 | `skills.json` | Canonical registry (the single source of truth) |
-| `docs/research/` | Analysis of 10 top skill repos. External URL citations are TBD until Phase 3 |
-| `docs/patterns/` | Machine-readable pattern library (59 patterns, each with a per-pattern file and `README.md` index) |
+| `docs/research/` | Skill repository analyses and supplementary research. External URL citations are TBD until Phase 3 |
+| `docs/patterns/` | Machine-readable pattern library (61 patterns, each with a per-pattern file and `README.md` index) |
 | `docs/reviews/` | Skill review records |
 | `evaluation/` | Test datasets + deterministic Gate 4 contract harness (`EVAL_SCHEMA_ONLY`; behavioral execution deferred) |
 | `tools/` | `validate.sh` (Gate 1) and `sync.sh` (external sync) |
@@ -83,7 +83,7 @@ Skills are organized in batches for incremental delivery. **Batch 2/3 are intent
 
 | Batch | Theme | Status |
 |-------|-------|--------|
-| Batch 1 | Foundation — Core capabilities + meta-skills | active (22 skills) |
+| Batch 1 | Foundation — Core capabilities + meta-skills | active (25 skills) |
 | Batch 2 | Deepen & Expand — Audio, product design, debugging | frozen until Batch 1 closes Gate 4 |
 | Batch 3 | Creative Suite — Video, data viz, brand, landing pages | frozen until Batch 2 starts |
 
