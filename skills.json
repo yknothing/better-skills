@@ -31,7 +31,8 @@
         "emil-design-eng",
         "review-animations",
         "animation-vocabulary",
-        "show-me"
+        "show-me",
+        "bs-windows-health-audit"
       ]
     },
     "batch-2": {
@@ -248,6 +249,20 @@
         ],
         "status": "active",
         "notes": "Distilled CLI-free successor to LoopOS: Goal completion contract before loop, bounded reversible execution cycles with 8 named terminal states, honest L0-L4 review assurance, deterministic acceptance vetoes, safe recovery reconciliation, and holdout-protected champion/challenger improvement."
+      },
+      "bs-windows-health-audit": {
+        "path": "skills/bs-windows-health-audit/SKILL.md",
+        "batch": "batch-1",
+        "tier": "standard",
+        "patterns": [
+          "hard-rules-first",
+          "anti-pattern-pre-naming",
+          "progressive-disclosure",
+          "precise-commands",
+          "self-review-checklist",
+          "verification-rules"
+        ],
+        "status": "active"
       }
     },
     "external": {
