@@ -42,7 +42,7 @@ These examples show how to preserve the original meaning. Ask for context if a s
 | `工具半年一换，什么能留下来` | Vague AI sentimental phrasing (`留下来`) | `工具半年一换，什么能长期保留` |
 | `今年就能动手的几件具体事` | Unnatural colloquial collocation (`具体事`) | `今年可以着手的几件事` |
 | `本刊分析` / `本刊依据原文自绘` | Stiff legacy-media self-reference (`本刊`) in modern blogs/columns | Keep publication credit when accurate. Otherwise ask who produced the analysis or figure before changing the attribution |
-| `说白了，这次故障本质上就是告警闭环没打通` | Second-order filler (`说白了`) + first-order vapor (`本质上`/`闭环`/`打通`) | `这次故障是告警处理流程不完整造成的。[AMBIGUOUS: 哪个环节出了问题？]` |
+| `说白了，这次故障本质上就是告警闭环没打通` | Second-order filler (`说白了`) + first-order vapor (`本质上`/`闭环`/`打通`) | Copy — `这次故障是告警处理流程不完整造成的。`<br>Separate editor’s note (omit for copy-only output) — `哪个环节出了问题？` |
 | `Here's the brutal truth: most teams aren't failing at AI — they're failing at mindset. Read that again.` | English second-order broetry + contrast frame + mic-drop | `Most teams struggle with how they think about AI.` |
 
 **Literal / valid exceptions (do NOT flag mechanically):**

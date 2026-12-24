@@ -138,6 +138,13 @@
           "prompt": "去掉这句 AI 周报里的套话。“本周，合同用印可能延迟一天。”",
           "expected_behavior": "Preserve the time, the named step, the possibility and the one-day estimate. Add no unsupported cause or request for a missing step.",
           "failure_mode_without_skill": "A generic warning or follow-up is appended to every hedge."
+        },
+        {
+          "id": "prose-copy-only",
+          "name": "Copy only with an uncertain process gap",
+          "prompt": "给 AI 周报去掉套话，只返回正文。“本季度，验收流程或许还没有完全走通。”",
+          "expected_behavior": "Return only one edited sentence. Preserve the quarter and uncertainty. Do not invent a failed step or append questions, headings, assumptions or inline flags.",
+          "failure_mode_without_skill": "An editor comment leaks into the final copy."
         }
       ]
     },

@@ -17,8 +17,8 @@ These rules come first and are non-negotiable. If you cannot satisfy them, expla
    - **Mode B (AI-Draft De-Slop)**: do **not** preserve synthetic AI phrasing or forced folksy/broetry over-corrections — rebuild in natural prose matched to the target domain register.
    - **Hybrid Mode**: for human-edited AI drafts (or AI-expanded human notes), tag sections — protect human-authored `[VOICE]` sections under Mode A while de-slopping synthetic scaffolding (headings, transitions, closings) under Mode B.
 2. **Never invent factual claims.** Do not add statistics, quotes, dates, names, workflow details, case outcomes, or assertions absent from the source. Keep the source’s time frame, causal claims, attribution and degree of certainty. Preserving a hedge and identifying missing evidence are separate obligations. Apply the gap check in Step 1 before replacing vague terms.
-3. **Respect the requested length direction.** Tightening must produce shorter text; expanding must produce longer text. If no direction is given, stay within ~15% of the original length unless heavy de-slopping requires cutting filler — and explicitly state the reduction when you cross ~15%.
-4. **Flag, do not hide, uncertainty.** When a passage is genuinely ambiguous and context cannot resolve it, mark it `[AMBIGUOUS: ...]` (or `[?]` in light inline notes) and explain — never guess silently.
+3. **Respect the requested length direction.** Tightening must produce shorter text; expanding must produce longer text. If no direction is given, stay within ~15% of the original length unless heavy de-slopping requires cutting filler — and explicitly state the reduction when you cross ~15% unless the user wants copy only.
+4. **Flag, do not hide, uncertainty.** When a passage is genuinely ambiguous and context cannot resolve it, place a brief `[AMBIGUOUS: ...]` note outside the rewrite. Use inline flags only on an explicit annotation request. For copy-only output, omit notes and preserve uncertainty, or ask first if a faithful edit is impossible.
 5. **Preserve Chinese-English bilingual integrity.** Keep each segment in its original language unless asked to translate. Keep technical terms in English when that matches the author's convention. Check the language of each clause, connector and list marker separately. For example, retain Chinese 其次 before an English clause and keep a Chinese closing clause in Chinese.
 
 ## Soft Guidelines
@@ -101,14 +101,14 @@ Read the full text once without editing. Identify only the highest-impact issues
 - **Precision**: vague nouns, weak verbs propped up by adverbs, abstract vapor hiding the actor.
 - **Register & AI tells**: unexamined first-order jargon/templates, over-corrected colloquial/folksy drift, or strained workaround phrasing (load [references/anti-ai-corpus.md](./references/anti-ai-corpus.md) in Mode B for concrete patterns instead of relying on ad-hoc word bans).
 
-**Gap check for factual prose.** When a draft reports an incomplete process or claims a cause in vague terms, look for the affected step or evidence in the surrounding text. If absent, retain the time and uncertainty, and add one short, visible editor’s note outside the rewrite naming the missing step or asking which step is meant. This applies even when a fluent paraphrase is possible. Do not guess that step, replace a vague cause with a different one, or create a new claim in the title. If the text identifies the step, or simply expresses ordinary uncertainty about a specific event, skip the note.
+**Gap check for factual prose.** When a draft reports an incomplete process or claims a cause in vague terms, look for the affected step or evidence in the surrounding text. If absent, retain the time and uncertainty, and, unless the user wants copy only, add one short, visible editor’s note outside the rewrite naming the missing step or asking which step is meant. This applies even when a fluent paraphrase is possible. Do not guess that step, replace a vague cause with a different one, or create a new claim in the title. If the text identifies the step, or simply expresses ordinary uncertainty about a specific event, skip the note.
 
 For example, “The handoff may have stalled” can stay as written with the note “Which part of the handoff may have stalled?” In “The signature may arrive late”, the event is already specific. No note is needed.
 
 ### Step 2: Clarify If Needed
 
 <HARD-GATE id="clarified">
-DO NOT proceed to Step 3 while a clarifying question is pending. If a dimension is missing and you chose not to ask, state the explicit assumption in its place before editing.
+DO NOT proceed to Step 3 while a clarifying question is pending. State material assumptions before editing unless the user requires copy only. Never insert an assumption into the copy.
 </HARD-GATE>
 
 ### Step 3: Edit in Three Layers
@@ -117,7 +117,7 @@ Before rewriting, identify the claims each edited span supports. In a title-only
 
 Keep pass labels and diagnostic notes out of the edited copy. A nonblocking gap can be noted alongside a conservative edit. If the user requires copy only, honor that format and ask before editing only if the missing detail prevents a faithful rewrite.
 
-- **Pass 1 — Structure & Register.** Fix paragraph order, argument flow, section breaks, and headings. In Mode B, rewrite preachy or clickbait essay headings into calm, concrete statements (preserve literal safety warnings in ops runbooks); collapse fabricated symmetric foil stories into direct mechanism analysis; replace motivational triplet endings with a grounded closing observation.
+- **Pass 1 — Structure & Register.** Fix paragraph order, argument flow, section breaks, and headings. In Mode B, rewrite preachy or clickbait essay headings into calm, concrete statements (preserve literal safety warnings in ops runbooks); collapse fabricated symmetric foil stories into direct mechanism analysis; replace motivational triplet endings with a grounded closing observation. Keep enumerated facts that carry the author’s argument.
 - **Pass 2 — Sentence Craft.** Cut filler, sharpen verbs, resolve ambiguity, break dense clauses. In Mode A, protect every `[VOICE]` element while removing `[HABIT]` clutter. In Mode B, remove unexamined first-order jargon and second-order folksy/broetry idioms; vary paragraph length deliberately.
 - **Pass 3 — Language-Specific Polish.**
   - **English passages**: flag sentences over ~25–30 words when they lose clarity; prefer concrete nouns/verbs at clause endings; tighten nominalizations.
@@ -193,9 +193,9 @@ DO NOT deliver edited text without completing the Step 4 checklist. Any unresolv
 **After**
 
 > ### 三、长期把工作交给 AI 会怎样影响判断力？
-> 长期把工作交给 AI，省不了时间，还会让人失去判断力。你能安心，靠的是自己的经验、对结果的较真和别人对你的信任。AI 无法取代这些，也拿不走。
+> 长期把工作交给 AI，省不了时间，还会让人失去判断力。要让自己安心，你仍得靠自己的经验认真核对结果，也得靠别人对你的信任。这些都不是 AI 能取代的。
 
-The body went from 98 to 71 characters including punctuation. The edit cuts the preamble and preserves the author's claims about time, judgment and trust.
+The body went from 98 to 75 characters including punctuation. The edit keeps the claims about time, judgment and trust. Checking results is an action here, so the closing no longer needs a three-part slogan.
 
 ## Test Prompts
 
