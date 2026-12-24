@@ -35,9 +35,9 @@ class Reports(unittest.TestCase):
             dict(cpu_base_mhz=2000, acpi_thermals=[]),
             dict(scm_error_count=0), dict(error_device_count=0),
             dict(vulkaninfo_status='ok', nvidia_smi='not_present', session1_ccd_status='interactive_session',
-                 monitors=[], edid_max_res={}, dci4k_supported=None, watchdog_total=0),
+                 monitors=[], edid_max_res={}, dci4k_supported=None, watchdog_total=0, watchdog_since_boot=0, minidump_since_boot=0),
             dict(wu_fail_count=0),
-            dict(http_probes={}, winnat_excluded_count=0, winnat_excluded_ports=0),
+            dict(http_probes={"direct_ncsi": "code=200;total=1s"}, winnat_excluded_count=0, winnat_excluded_ports=0),
             dict(tailscale='not_installed')
         ]):
             self.doc['domains'][domain]['data'] = fields
@@ -116,6 +116,26 @@ class Reports(unittest.TestCase):
                 self.assertNotEqual(self.read_report().returncode, 0)
                 row.update(status='ok', skipped=[])
                 row['data'][key] = ['disk'] if index == 1 else 2000 if index == 2 else 0
+
+    def test_rejects_unreported_events_and_http_failures(self):
+        for index, field, value in [(1, 'storage_io_err_count', 1), (1, 'whea_error_count', 1),
+                                    (3, 'scm_error_count', 1), (4, 'error_device_count', 1),
+                                    (6, 'wu_fail_count', 1), (5, 'watchdog_since_boot', 1),
+                                    (7, 'http_probes', {'status': 'skipped_by_flag'}),
+                                    (7, 'http_probes', {'direct_ncsi': 'code=000;total=0s'})]:
+            with self.subTest(field=field, value=value):
+                data = self.doc['domains'][DOMAINS[index]]['data']
+                original = data[field]
+                data[field] = value
+                self.assertNotEqual(self.read_report().returncode, 0)
+                data[field] = original
+
+    def test_accepts_consistent_findings(self):
+        self.doc['domains'][DOMAINS[4]]['data']['error_device_count'] = 1
+        self.doc['findings'] = [dict(domain=DOMAINS[4], code='PNP_DEVICE_ERRORS',
+                                     severity='P0', summary='device error')]
+        self.doc['summary'].update(verdict='CRITICAL', p0_critical=1)
+        self.assertEqual(self.read_report().returncode, 0)
 
     def test_unknown_edid_cannot_support_a_warning(self):
         self.doc['findings'] = [dict(domain=DOMAINS[5], code='DCI_4K_OUT_OF_RANGE_RISK',

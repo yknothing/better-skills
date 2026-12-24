@@ -145,12 +145,15 @@ function Invoke-BoundedCommand {
         $psi.StandardOutputEncoding = [System.Text.UTF8Encoding]::new($false)
         $psi.StandardErrorEncoding = [System.Text.UTF8Encoding]::new($false)
         $p.StartInfo = $psi
+        $timer = [Diagnostics.Stopwatch]::StartNew()
         [void]$p.Start()
         $outTask = $p.StandardOutput.ReadToEndAsync()
         $errTask = $p.StandardError.ReadToEndAsync()
-        if ($p.WaitForExit($TimeoutMs)) {
-            $outText = if ($outTask.Wait(2000)) { $outTask.Result } else { '' }
-            $errText = if ($errTask.Wait(2000)) { $errTask.Result } else { '' }
+        $exited = $p.WaitForExit([Math]::Max(0, [int]($TimeoutMs - $timer.ElapsedMilliseconds)))
+        $remaining = [Math]::Max(0, [int]($TimeoutMs - $timer.ElapsedMilliseconds))
+        if ($exited -and [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($outTask, $errTask), $remaining)) {
+            $outText = $outTask.Result
+            $errText = $errTask.Result
             return [ordered]@{
                 timed_out = $false
                 exit_code = [int]$p.ExitCode
@@ -932,23 +935,29 @@ $report.domains['gpu_display_multimedia'] = Invoke-Domain 'gpu_display_multimedi
     if (-not $isAdmin) {
         $skipped.Add('crash_dumps:skipped_nonadmin')
     } else {
-        $wdAll = @(Get-ChildItem 'C:\Windows\LiveKernelReports\WATCHDOG\*.dmp' -EA SilentlyContinue)
-        $wdTotal = $wdAll.Count
-        if ($bootTimeKnown) {
-            $wdNew = @($wdAll | Where-Object { $_.LastWriteTime -gt $bootTime })
-            $mdNew = @(Get-ChildItem 'C:\Windows\Minidump\*.dmp' -EA SilentlyContinue | Where-Object { $_.LastWriteTime -gt $bootTime })
-            $wdSinceBoot = $wdNew.Count
-            $mdSinceBoot = $mdNew.Count
-            if ($wdNew.Count -gt 0) {
-                Add-Finding 'P0' 'gpu_display_multimedia' 'GPU_WATCHDOG_DUMP_NEW' "Detected $($wdNew.Count) new GPU Watchdog dump(s) since last boot." (($wdNew | Select-Object -First 3 -ExpandProperty Name) -join ', ')
+        $wdTotal = $wdSinceBoot = $mdSinceBoot = $null
+        if (-not $bootTimeKnown) { $skipped.Add('crash_dumps:boot_time_unknown') }
+        foreach ($kind in 'watchdog','minidump') {
+            $folder = if ($kind -eq 'watchdog') { 'LiveKernelReports\WATCHDOG' } else { 'Minidump' }
+            try {
+                $allDumps = @(Get-ChildItem -LiteralPath (Join-Path $env:SystemRoot $folder) -File -Filter '*.dmp' -EA Stop)
+            } catch {
+                $skipped.Add("${kind}:unavailable")
+                continue
             }
-            if ($mdNew.Count -gt 0) {
-                Add-Finding 'P0' 'gpu_display_multimedia' 'BSOD_MINIDUMP_NEW' "Detected $($mdNew.Count) new BSOD minidump(s) since last boot." (($mdNew | Select-Object -First 3 -ExpandProperty Name) -join ', ')
+            if ($kind -eq 'watchdog') { $wdTotal = $allDumps.Count }
+            if (-not $bootTimeKnown) { continue }
+            $recentDumps = @($allDumps | Where-Object { $_.LastWriteTime -gt $bootTime })
+            if ($kind -eq 'watchdog') {
+                $wdSinceBoot = $recentDumps.Count
+                $code = 'GPU_WATCHDOG_DUMP_NEW'
+            } else {
+                $mdSinceBoot = $recentDumps.Count
+                $code = 'BSOD_MINIDUMP_NEW'
             }
-        } else {
-            $wdSinceBoot = 'skipped_boot_time_unknown'
-            $mdSinceBoot = 'skipped_boot_time_unknown'
-            $skipped.Add('crash_dumps:boot_time_unknown')
+            if ($recentDumps.Count) {
+                Add-Finding 'P0' 'gpu_display_multimedia' $code "Detected $($recentDumps.Count) new $kind dump(s) since last boot." (($recentDumps | Select-Object -First 3 -ExpandProperty Name) -join ', ')
+            }
         }
     }
 
@@ -1270,12 +1279,16 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
     $fw = @(Get-NetFirewallProfile -EA SilentlyContinue | ForEach-Object {
         [ordered]@{ name = [string]$_.Name; enabled = [bool]$_.Enabled }
     })
-    $listeners = @(Get-NetTCPConnection -State Listen -EA SilentlyContinue |
+    $tcp = $null
+    try { $tcp = @(Get-NetTCPConnection -EA Stop) } catch { $skipped.Add('tcp_connections:unavailable') }
+    $listeners = @( $tcp | Where-Object { $_.State -eq 'Listen' } |
         Where-Object { $_.LocalAddress -in @('0.0.0.0','::') -and $_.LocalPort -lt 49152 } |
         Sort-Object LocalPort -Unique | ForEach-Object {
             $pn = (Get-Process -Id $_.OwningProcess -EA SilentlyContinue).Name
             [ordered]@{ port = [int]$_.LocalPort; process = $pn }
         })
+
+    if ($null -eq $tcp) { $listeners = $null }
 
     # Proxy Core Runtime Health (CPU storm, SynSent/Bound socket storm, competing proxy families, config perf traps)
     $proxyCoreHealth = @()
@@ -1288,17 +1301,22 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
                else { $pp.ProcessName.ToLowerInvariant() }
         [void]$proxyFamilies.Add($fam)
         if ($pp.ProcessName -match '(?i)^(verge-mihomo|mihomo|clash-meta|clash|sing-box|v2ray|xray|falemonch64)$') {
-            $pCpu = if ($script:ProcCpuDeltaMap -and $script:ProcCpuDeltaMap.ContainsKey($pp.Id)) { $script:ProcCpuDeltaMap[$pp.Id] } else { 0.0 }
-            $pTcps = @(Get-NetTCPConnection -OwningProcess $pp.Id -EA SilentlyContinue)
-            $pSyn = @($pTcps | Where-Object { $_.State -eq 'SynSent' }).Count
-            $pBnd = @($pTcps | Where-Object { $_.State -eq 'Bound' }).Count
+            $pCpu = if ($script:ProcCpuDeltaMap) { $script:ProcCpuDeltaMap[$pp.Id] } else { $null }
+            if ($null -eq $pCpu) { $skipped.Add("proxy_cpu_$($pp.Id):unavailable") }
+            $pSyn = $pBnd = $tcpTotal = $null
+            if ($null -ne $tcp) {
+                $pTcps = @($tcp | Where-Object { $_.OwningProcess -eq $pp.Id })
+                $tcpTotal = $pTcps.Count
+                $pSyn = @($pTcps | Where-Object { $_.State -eq 'SynSent' }).Count
+                $pBnd = @($pTcps | Where-Object { $_.State -eq 'Bound' }).Count
+            }
             $pThr = $pp.Threads.Count
             $proxyCoreHealth += [ordered]@{
                 name        = $pp.ProcessName
                 pid         = [int]$pp.Id
                 cpu_pct     = $pCpu
                 threads     = $pThr
-                tcp_total   = $pTcps.Count
+                tcp_total   = $tcpTotal
                 tcp_synsent = $pSyn
                 tcp_bound   = $pBnd
             }

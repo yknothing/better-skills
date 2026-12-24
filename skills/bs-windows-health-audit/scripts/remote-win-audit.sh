@@ -162,7 +162,7 @@ scp -q "${SCP_OPTS[@]}" -- "$PS_SCRIPT" "${HOST}:${REMOTE_REL_SCP}"
 ssh "${SSH_OPTS[@]}" -- "$HOST" "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ${PS_RUN_B64}" > "$LOCAL_TMP"
 
 PYTHONIOENCODING=utf-8 python3 - "$LOCAL_TMP" "$OUT_JSON" "$RAW_JSON" <<'PY'
-import json, os, sys
+import json, os, re, sys
 
 tmp_path, out_json, raw_json = sys.argv[1], sys.argv[2], sys.argv[3] == '1'
 
@@ -193,10 +193,20 @@ def check_evidence(domains, prov, findings):
         'services_startup_stability': ['scm_error_count'],
         'drivers_pnp': ['error_device_count'],
         'gpu_display_multimedia': ['vulkaninfo_status', 'nvidia_smi', 'session1_ccd_status',
-                                   'monitors', 'edid_max_res', 'dci4k_supported', 'watchdog_total'],
+                                   'monitors', 'edid_max_res', 'dci4k_supported', 'watchdog_total',
+                                   'watchdog_since_boot', 'minidump_since_boot'],
         'security_updates': ['wu_fail_count'],
         'network_proxy_tls': ['winnat_excluded_count', 'winnat_excluded_ports', 'http_probes'],
         'remote_access': ['tailscale'],
+    }
+    count_rules = {
+        'storage_io_err_count': ('STORAGE_IO_ERRORS', 'P0'),
+        'whea_error_count': ('WHEA_HARDWARE_ERRORS', 'P0'),
+        'scm_error_count': ('SCM_SERVICE_TIMEOUT_OR_CRASH', 'P1'),
+        'error_device_count': ('PNP_DEVICE_ERRORS', 'P0'),
+        'wu_fail_count': ('WINDOWS_UPDATE_FAILURES', 'P2'),
+        'watchdog_since_boot': ('GPU_WATCHDOG_DUMP_NEW', 'P0'),
+        'minidump_since_boot': ('BSOD_MINIDUMP_NEW', 'P0'),
     }
     restricted = {
         'os_boot_servicing': {'bitlocker': 'bitlocker', 'restore_points': 'restore_point_count'},
@@ -212,6 +222,20 @@ def check_evidence(domains, prov, findings):
             continue
         data, skipped = row['data'], row['skipped']
         require(all(k in data for k in required[name]))
+        for key in count_rules.keys() & data.keys():
+            value = data[key]
+            if type(value) is int:
+                require(value >= 0 and (value > 0) == (count_rules[key] in codes))
+            elif key in ('watchdog_since_boot', 'minidump_since_boot'):
+                if not prov['is_admin']:
+                    require(value == 'skipped_nonadmin')
+                else:
+                    require(value is None and (key.split('_')[0] + ':unavailable' in skipped
+                                              or 'crash_dumps:boot_time_unknown' in skipped))
+            elif key == 'whea_error_count':
+                require(value is None and any(m.startswith('storage_provider:Microsoft-Windows-WHEA-Logger:') for m in skipped))
+            else:
+                require(key == 'storage_io_err_count' and value is None and not data['storage_providers_checked'])
         if not prov['is_admin']:
             for probe, field in restricted.get(name, {}).items():
                 require(probe + ':skipped_nonadmin' in skipped and data[field] == 'skipped_nonadmin')
@@ -254,6 +278,16 @@ def check_evidence(domains, prov, findings):
             probes = data['http_probes']
             require(isinstance(probes, dict))
             require((probes.get('proxy_gstatic') == 'timeout') == (('BLACKHOLE_SYSTEM_PROXY', 'P0') in codes))
+            if 'status' in probes:
+                require(probes['status'] in ('skipped_by_flag', 'curl_unavailable'))
+                require('http_probes:' + probes['status'] in skipped and len(probes) == 1)
+            else:
+                require('direct_ncsi' in probes and not any(m.startswith('http_probes:') for m in skipped))
+            for key, code in [('direct_ncsi', 'DIRECT_INTERNET_TIMEOUT'), ('proxy_gstatic', 'PROXY_HTTPS_PROBE_FAILED')]:
+                if key in probes:
+                    require(isinstance(probes[key], str))
+                    if probes[key] != 'timeout' and not re.match(r'^code=[1-5][0-9]{2};', probes[key]):
+                        require((code, 'P1') in codes)
             if probes.get('direct_ncsi') == 'timeout':
                 require(('DIRECT_INTERNET_TIMEOUT', 'P1') in codes)
             unavailable = any(m.startswith('winnat:') for m in skipped)
