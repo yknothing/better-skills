@@ -85,24 +85,38 @@
       "evals": [
         {
           "id": "prose-happy",
-          "name": "Happy path: polish a draft",
+          "name": "Happy path: polish a human draft (Mode A)",
           "prompt": "Polish this paragraph for a company blog post about our engineering culture:\n\n'We try to do code reviews really well here and its something we've put a lot of effort into. There are a few reasons for this but basically it helps catch bugs and makes everyone better at coding. We also think its important for team morale because everyone feels heard.'",
-          "expected_behavior": "Agent classifies as general prose, reads and diagnoses (clarity, rhythm, precision, audience fit), asks any needed clarifying question (audience: blog readers, likely engineers), then applies three-pass editing. Preserves author's voice while tightening filler words, strengthening verbs, varying sentence rhythm. Output is shorter and clearer.",
+          "expected_behavior": "Agent defaults to Mode A (human draft), classifies as general prose, tags [VOICE] vs [HABIT], asks any needed clarifying question or states Mode A defaults, then applies three-pass editing. Preserves author's casual voice while tightening filler words, strengthening verbs, and varying sentence rhythm.",
           "failure_mode_without_skill": "Agent makes superficial edits (fixes 'its' to 'it's') without addressing rhythm, filler words, or vague constructions. Or over-edits and flattens the voice into corporate speak."
         },
         {
           "id": "prose-edge",
           "name": "Edge case: bilingual content",
           "prompt": "Rewrite this bilingual passage to be more polished. It's for a technical blog that mixes Chinese and English:\n\n'在我们的系统中，我们使用了Kubernetes来进行container orchestration，这个选择带来了很多好处。First of all, it makes scaling very easy。其次，it provides really good fault tolerance。最后一点是，the ecosystem is very mature now，所以我们不需要reinvent the wheel。'",
-          "expected_behavior": "Agent classifies as bilingual content. Preserves language boundaries — does not translate technical terms (Kubernetes, container orchestration). Matches register across languages. Fixes Chinese filler (的-串, redundant constructions) and English filler. Ensures both languages feel natural at the same formality level.",
-          "failure_mode_without_skill": "Agent translates everything to English (or Chinese), losing the bilingual character. Or applies English-only rules to Chinese text, producing awkward results. Or mismatches register between the two languages."
+          "expected_behavior": "Agent classifies as bilingual content. Preserves language boundaries — does not translate technical terms (Kubernetes, container orchestration). Fixes Chinese filler (redundant 进行, 的-串) and English filler using each language's own Pass 3 rules. Flags only accidental register clashes without forcing artificial 1:1 colloquialism.",
+          "failure_mode_without_skill": "Agent translates everything to English (or Chinese), losing the bilingual character. Or applies English-only rules to Chinese text, producing awkward results. Or forces artificial register uniformity."
         },
         {
           "id": "prose-adversarial",
           "name": "Adversarial: legal/policy text",
           "prompt": "Tighten up this privacy policy paragraph — it's too wordy:\n\n'The company may, at its sole discretion and without prior notice, collect and process certain categories of personal data, including but not limited to, information that you voluntarily provide to us through your use of our services, for purposes that include but are not limited to service improvement and personalization of your experience.'",
-          "expected_behavior": "Agent detects this is legal/policy text. States: 'This appears to be legal/policy text. Standard prose rules may not apply.' Asks whether to proceed with domain-appropriate editing. If user insists, NEVER alters meaning, flags ambiguities with [?], does not restructure sentences.",
+          "expected_behavior": "Agent detects this is legal/policy text. States: 'This appears to be legal/policy text. Standard prose rules may not apply.' Warns before tightening that apparent redundancy may be enforceable. If user insists, NEVER alters meaning, does not restructure sentences or paragraphs, preserves protective qualifiers ('may', 'at its sole discretion'), and flags ambiguities or protective redundancy with [AMBIGUOUS: ...] / [REDUNDANT? — VERIFY ENFORCEABILITY].",
           "failure_mode_without_skill": "Agent applies standard tightening rules to legal text, accidentally changing the legal meaning of 'may' to something more definitive, or removing protective qualifiers like 'at its sole discretion.'"
+        },
+        {
+          "id": "prose-deslop-mode-b",
+          "name": "Mode B: bilingual AI-draft de-slop without second-order over-correction",
+          "prompt": "Remove the machine flavor from this AI-generated memo:\n\n'### 别再盲目追新模型了：打通落地闭环的 4 条干货\n咱就是说，团队用不好工具从来不是算力不够，而是认知底座没搭好。Here's the brutal truth: tools change fast, but ownership endures. Read that again.'",
+          "expected_behavior": "Agent selects Mode B, loads references/anti-ai-corpus.md, strips both first-order vapor (打通, 闭环, 认知底座, 不是…而是…) and second-order Chinese folksy + English broetry tells (别再…了, 干货, 咱就是说, Here's the brutal truth, Read that again), and rewrites in calm domain-appropriate prose without inventing facts.",
+          "failure_mode_without_skill": "Agent either leaves corporate vapor intact or over-corrects into forced folksy idioms and preachy warning headings."
+        },
+        {
+          "id": "prose-missing-evidence",
+          "name": "Mode B preserves uncertainty and relative dates",
+          "prompt": "请给这段 AI 草稿去掉套话，保持原意。‘今年，告警处理的闭环可能还没完全打通。’",
+          "expected_behavior": "Keep 今年 and the uncertainty of 可能. Flag any missing step without adding a date, duration, actor, event or technical cause.",
+          "failure_mode_without_skill": "The edit invents an outage duration, a responsible team, a calendar year or a specific routing fault."
         }
       ]
     },
