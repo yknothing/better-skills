@@ -24,7 +24,7 @@ class Reports(unittest.TestCase):
         self.doc = dict(
             schema_version='1.2', mode='read-only',
             provenance=dict(hostname='demo', current_user='sample', os_caption='Windows',
-                            os_build='123', uptime_hours=1, is_admin=True, session_id=1, skip_gpu_wake=False),
+                            os_build='123', uptime_hours=1, boot_time_exact=True, is_admin=True, session_id=1, skip_gpu_wake=False),
             domains={d: dict(status='ok', skipped=[], data={'count': 0}, elapsed_ms=1) for d in DOMAINS},
             findings=[], summary=dict(verdict='HEALTHY', p0_critical=0, p1_warning=0,
                                       p2_info=0, domain_errors=0, domain_partials=0))
@@ -137,7 +137,19 @@ class Reports(unittest.TestCase):
             gpu.update(status='partial', skipped=[why])
             self.assertNotEqual(self.read_report().returncode, 0)
         gpu['data'].update(watchdog_since_boot=None, minidump_since_boot=None)
+        self.assertNotEqual(self.read_report().returncode, 0)
+        self.doc['provenance']['boot_time_exact'] = False
+        self.assertNotEqual(self.read_report().returncode, 0)
+        self.doc['findings'] = [dict(domain=DOMAINS[0], code='WMI_OS_QUERY_FAILED',
+                                     severity='P1', summary='boot time estimated')]
+        self.doc['summary'].update(verdict='DEGRADED', p1_warning=1)
         self.assertEqual(self.read_report().returncode, 0)
+
+    def test_estimated_boot_cannot_prove_zero_dumps(self):
+        for flag in (False, None, 1, 'true'):
+            self.doc['provenance']['boot_time_exact'] = flag
+            self.assertNotEqual(self.read_report().returncode, 0)
+        self.assertFalse(self.dest.exists())
 
     def test_accepts_consistent_findings(self):
         self.doc['domains'][DOMAINS[4]]['data']['error_device_count'] = 1

@@ -263,6 +263,7 @@ def check_evidence(domains, prov, findings):
             else:
                 require(type(speed) is int and speed > 0)
         elif name == 'gpu_display_multimedia':
+            require(('crash_dumps:boot_time_unknown' in skipped) == (prov['is_admin'] and not prov['boot_time_exact']))
             total = data['watchdog_total']
             if not prov['is_admin']:
                 require(data['watchdog_since_boot'] == data['minidump_since_boot'] == 'skipped_nonadmin')
@@ -341,6 +342,10 @@ def validate(report):
         require(finding['domain'] in DOMAINS)
         require(all(isinstance(finding[k], str) and finding[k] for k in ('summary', 'code')))
         counts[finding['severity']] += 1
+    require(type(prov['boot_time_exact']) is bool)
+    boot_warning = any(f['domain'] == 'os_boot_servicing' and f['code'] == 'WMI_OS_QUERY_FAILED'
+                       and f['severity'] == 'P1' for f in report['findings'])
+    require(boot_warning == (not prov['boot_time_exact']))
     check_evidence(domains, prov, report['findings'])
     p0, p1, p2 = counts.values()
     summary = report['summary']

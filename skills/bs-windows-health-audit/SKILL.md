@@ -91,7 +91,7 @@ Run from the directory containing this loaded `SKILL.md`. Use its own scripts, e
   ```
 
 <HARD-GATE id="audit-evidence-complete">
-Do not diagnose root causes or propose fixes until the JSON audit completes (or any unreachable/timed-out domain is explicitly recorded with its exact failure reason). Inspect `provenance.is_admin`, `provenance.session_id`, and every domain's `status` before interpreting zero counts. Report which storage providers were checked. A null count or incomplete EDID is unknown. Only flag unsupported DCI 4K when complete active display evidence excludes that exact mode.
+Do not diagnose root causes or propose fixes until the JSON audit completes (or any unreachable/timed-out domain is explicitly recorded with its exact failure reason). Inspect `provenance.is_admin`, `provenance.session_id`, and every domain's `status` before interpreting zero counts. Report which storage providers were checked. HTTP probes measure connectivity only. Report unexpected HTTP statuses separately, including any non-204 proxy response. A 503 cannot establish service health or a proxy timeout. A null count or incomplete EDID is unknown. Only flag unsupported DCI 4K when complete active display evidence excludes that exact mode.
 </HARD-GATE>
 
 ## Phase 3: GRADE & REPORT — Classify Findings Honestly
