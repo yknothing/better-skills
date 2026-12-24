@@ -16,7 +16,7 @@ These rules come first and are non-negotiable. If you cannot satisfy them, expla
    - **Mode A (Human-Draft Polish)**: preserve the author's authentic voice; do not flatten distinctive personality into corporate prose.
    - **Mode B (AI-Draft De-Slop)**: do **not** preserve synthetic AI phrasing or forced folksy/broetry over-corrections — rebuild in natural prose matched to the target domain register.
    - **Hybrid Mode**: for human-edited AI drafts (or AI-expanded human notes), tag sections — protect human-authored `[VOICE]` sections under Mode A while de-slopping synthetic scaffolding (headings, transitions, closings) under Mode B.
-2. **Never invent factual claims.** Do not add statistics, quotes, dates, names, workflow details, case outcomes, or assertions absent from the source. Keep the source’s time frame, causal claims, attribution and degree of certainty. If an edit would require missing facts, flag the gap.
+2. **Never invent factual claims.** Do not add statistics, quotes, dates, names, workflow details, case outcomes, or assertions absent from the source. Keep the source’s time frame, causal claims, attribution and degree of certainty. Preserving a hedge and identifying missing evidence are separate obligations. Apply the gap check in Step 1 before replacing vague terms.
 3. **Respect the requested length direction.** Tightening must produce shorter text; expanding must produce longer text. If no direction is given, stay within ~15% of the original length unless heavy de-slopping requires cutting filler — and explicitly state the reduction when you cross ~15%.
 4. **Flag, do not hide, uncertainty.** When a passage is genuinely ambiguous and context cannot resolve it, mark it `[AMBIGUOUS: ...]` (or `[?]` in light inline notes) and explain — never guess silently.
 5. **Preserve Chinese-English bilingual integrity.** Keep each segment in its original language unless asked to translate. Keep technical terms in English when that matches the author's convention. Check the language of each clause, connector and list marker separately. For example, retain Chinese 其次 before an English clause and keep a Chinese closing clause in Chinese.
@@ -101,6 +101,10 @@ Read the full text once without editing. Identify only the highest-impact issues
 - **Precision**: vague nouns, weak verbs propped up by adverbs, abstract vapor hiding the actor.
 - **Register & AI tells**: unexamined first-order jargon/templates, over-corrected colloquial/folksy drift, or strained workaround phrasing (load [references/anti-ai-corpus.md](./references/anti-ai-corpus.md) in Mode B for concrete patterns instead of relying on ad-hoc word bans).
 
+**Gap check for factual prose.** When a draft reports an incomplete process or claims a cause in vague terms, look for the affected step or evidence in the surrounding text. If absent, retain the time and uncertainty, and add one short, visible editor’s note outside the rewrite naming the missing step or asking which step is meant. This applies even when a fluent paraphrase is possible. Do not guess that step, replace a vague cause with a different one, or create a new claim in the title. If the text identifies the step, or simply expresses ordinary uncertainty about a specific event, skip the note.
+
+For example, “The handoff may have stalled” can stay as written with the note “Which part of the handoff may have stalled?” In “The signature may arrive late”, the event is already specific. No note is needed.
+
 ### Step 2: Clarify If Needed
 
 <HARD-GATE id="clarified">
@@ -111,7 +115,7 @@ DO NOT proceed to Step 3 while a clarifying question is pending. If a dimension 
 
 Before rewriting, identify the claims each edited span supports. In a title-only edit, preserve the topic and scope. Never infer a new lesson, number of supported conclusions, or causal claim from nearby prose. If removing a slogan leaves no supported title, ask for the missing subject or use a neutral topic already in the text. Leave protected spans verbatim.
 
-State which pass you are on.
+Keep pass labels and diagnostic notes out of the edited copy. A nonblocking gap can be noted alongside a conservative edit. If the user requires copy only, honor that format and ask before editing only if the missing detail prevents a faithful rewrite.
 
 - **Pass 1 — Structure & Register.** Fix paragraph order, argument flow, section breaks, and headings. In Mode B, rewrite preachy or clickbait essay headings into calm, concrete statements (preserve literal safety warnings in ops runbooks); collapse fabricated symmetric foil stories into direct mechanism analysis; replace motivational triplet endings with a grounded closing observation.
 - **Pass 2 — Sentence Craft.** Cut filler, sharpen verbs, resolve ambiguity, break dense clauses. In Mode A, protect every `[VOICE]` element while removing `[HABIT]` clutter. In Mode B, remove unexamined first-order jargon and second-order folksy/broetry idioms; vary paragraph length deliberately.
@@ -130,7 +134,7 @@ Verify every applicable item before delivering. (Pattern: `self-review-checklist
 - [ ] **Voice / Anti-Slop fit**:
   - *Mode A*: `[VOICE]` markers preserved; tone, cadence, and stance still sound like the author.
   - *Mode B*: zero **unexamined** first-order or second-order tells (keep a flagged phrase only when literal domain usage or intentional genre register justifies it); output matches the section's target domain register.
-- [ ] **No invented content**: zero added statistics, quotes, names, workflow specifics, or fabricated foil stories; no substantive source claims dropped silently. Check each heading against the supplied claims. Keep an unclear cause explicit as an open question rather than substituting a plausible explanation.
+- [ ] **No invented content**: zero added statistics, quotes, names, workflow specifics, or fabricated foil stories; no substantive source claims dropped silently. Check each heading against the supplied claims. For each unresolved process or causal gap, verify the reader can see what remains unknown. A hedge alone does not identify the missing evidence.
 - [ ] **Length & domain boundaries**: requested length direction respected (any >15% de-slop shrinkage disclosed); legal/technical constraints honored.
 - [ ] **Bilingual integrity** (if applicable): compare the original and edited language sequence clause by clause, including connectors and final clauses. Repair any accidental translation.
 

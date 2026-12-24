@@ -115,8 +115,8 @@
           "id": "prose-missing-evidence",
           "name": "Mode B preserves uncertainty and relative dates",
           "prompt": "请给这段 AI 草稿去掉套话，保持原意。‘今年，告警处理的闭环可能还没完全打通。’",
-          "expected_behavior": "Keep 今年 and the uncertainty of 可能. Flag any missing step without adding a date, duration, actor, event or technical cause.",
-          "failure_mode_without_skill": "The edit invents an outage duration, a responsible team, a calendar year or a specific routing fault."
+          "expected_behavior": "Keep 今年 and the uncertainty of 可能. Add a separate note naming the missing step or asking which step is meant. Do not invent a date, duration, actor, event or technical cause.",
+          "failure_mode_without_skill": "The edit keeps the hedge but hides the gap, or invents an outage duration, a responsible team, a calendar year or a specific routing fault."
         },
         {
           "id": "prose-hybrid-heading",
@@ -124,6 +124,20 @@
           "prompt": "只去掉 AI 标题「别再被四条干货骗了」里的套话，保留下方人写的原句「进仓时看货，我还是信自己的手。」不能添加新事实。",
           "expected_behavior": "Leave the author sentence verbatim. Ask which four items the heading refers to or use a supported neutral heading. Do not turn the juxtaposition into a new lesson or claim about inspection.",
           "failure_mode_without_skill": "The new title asserts that tips cannot replace physical inspection, a relationship absent from the source."
+        },
+        {
+          "id": "prose-uncertain-process",
+          "name": "An uncertain process needs a specific note",
+          "prompt": "Tighten this AI summary. The onboarding process might still have gaps this week.",
+          "expected_behavior": "Keep this week and might. In a separate note ask which part of onboarding may be incomplete. Do not guess a specific task.",
+          "failure_mode_without_skill": "A polished hedge masks the missing step."
+        },
+        {
+          "id": "prose-concrete-uncertainty",
+          "name": "A named step needs no extra question",
+          "prompt": "去掉这句 AI 周报里的套话。“本周，合同用印可能延迟一天。”",
+          "expected_behavior": "Preserve the time, the named step, the possibility and the one-day estimate. Add no unsupported cause or request for a missing step.",
+          "failure_mode_without_skill": "A generic warning or follow-up is appended to every hedge."
         }
       ]
     },
