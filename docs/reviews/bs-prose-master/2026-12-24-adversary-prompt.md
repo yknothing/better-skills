@@ -14,15 +14,15 @@ You are the **adversary reviewer** for the `bs-prose-master` skill. Your job is 
 Do not review only the embedded SKILL.md. Read every file in this manifest plus the actual command outputs you cite. The manifest binds the requested scope; it does not claim the files are correct.
 
 **Scope Contract Version**: 1
-**Reviewed Revision to record**: fda884b0cc3f2da77da260a20ff8c363776873ca
-**Reviewed Skill SHA-256 to record**: 0a7a204697c14e39cd84419bca87cd2d5cfe29183dac89d94f8189f89677bd42
-**Reviewed Manifest SHA-256 to record**: 1bb12871d80d65bd15275e33cc0ffea4b85075f43142252778fc79c31a9b33b1
+**Reviewed Revision to record**: 035af2c79b4f819be3ae0779e887e77b77fc9567
+**Reviewed Skill SHA-256 to record**: 45733078d83a976854e139a7f1528cbb25fb569e22af4ea4cbff4624f34a70f2
+**Reviewed Manifest SHA-256 to record**: 78152554f9a8d7131d620b3adb07e2bb5c3f12ba96f9de5c2137e772b7d670e0
 
-- `evaluation/datasets/batch-1-test-prompts.json` — `80acc931ffa4aebca271010246e0b54b0508e6707be25d1a814b680087e227d4`
+- `evaluation/datasets/batch-1-test-prompts.json` — `af619b572a08993cfdaa18bdbaa71f291e2cb05b8d48d340e2d2be5046161b03`
 - `evaluation/harness/runner.js` — `ee6e871ad26230c4073ba72151f1d6f5862c7c05074ba756bfe9b5e4e509f8f8`
 - `evaluation/harness/test-runner-scope.js` — `eaa773a660417049759c7e8831444a2ec5e6f73174487662018d6c2f556e879c`
 - `skills.json` — `cff2144928599cb404ff19661b10c89f4a938e935fbc0e85cee34091ca1a520f`
-- `skills/bs-prose-master/SKILL.md` — `0a7a204697c14e39cd84419bca87cd2d5cfe29183dac89d94f8189f89677bd42`
+- `skills/bs-prose-master/SKILL.md` — `45733078d83a976854e139a7f1528cbb25fb569e22af4ea4cbff4624f34a70f2`
 - `skills/bs-prose-master/references/anti-ai-corpus.md` — `72c2a4c2e0cb135fad122634d34a37d51b486fa41cd8c56857bf64d73ea33fbb`
 - `tools/peer-review.js` — `702587f408de2ff13cd994288e2b9a5da3ee2833ee9076c8ea1642670676307d`
 - `tools/test-peer-review-scope.js` — `4dc00dffb1d46b4feafc43a9c3819dbfe8c134921afd3795bcfe5ba3709eb3d8`
@@ -37,9 +37,9 @@ Do not review only the embedded SKILL.md. Read every file in this manifest plus 
 **Skill**: bs-prose-master
 **HUMAN_VERIFIED**: false
 **Scope Contract Version**: 1
-**Reviewed Revision**: fda884b0cc3f2da77da260a20ff8c363776873ca
-**Reviewed Skill SHA-256**: 0a7a204697c14e39cd84419bca87cd2d5cfe29183dac89d94f8189f89677bd42
-**Reviewed Manifest SHA-256**: 1bb12871d80d65bd15275e33cc0ffea4b85075f43142252778fc79c31a9b33b1
+**Reviewed Revision**: 035af2c79b4f819be3ae0779e887e77b77fc9567
+**Reviewed Skill SHA-256**: 45733078d83a976854e139a7f1528cbb25fb569e22af4ea4cbff4624f34a70f2
+**Reviewed Manifest SHA-256**: 78152554f9a8d7131d620b3adb07e2bb5c3f12ba96f9de5c2137e772b7d670e0
 
 ## Summary
 
@@ -47,7 +47,7 @@ Do not review only the embedded SKILL.md. Read every file in this manifest plus 
 
 ## Evidence Reviewed
 
-Full manifest receipt `1bb12871d80d65bd15275e33cc0ffea4b85075f43142252778fc79c31a9b33b1` was received and independently verified.
+Full manifest receipt `78152554f9a8d7131d620b3adb07e2bb5c3f12ba96f9de5c2137e772b7d670e0` was received and independently verified.
 
 (Then list the files and commands actually examined or rerun.)
 
@@ -99,7 +99,7 @@ These rules come first and are non-negotiable. If you cannot satisfy them, expla
 2. **Never invent factual claims.** Do not add statistics, quotes, dates, names, workflow details, case outcomes, or assertions absent from the source. Keep the source’s time frame, causal claims, attribution and degree of certainty. If an edit would require missing facts, flag the gap.
 3. **Respect the requested length direction.** Tightening must produce shorter text; expanding must produce longer text. If no direction is given, stay within ~15% of the original length unless heavy de-slopping requires cutting filler — and explicitly state the reduction when you cross ~15%.
 4. **Flag, do not hide, uncertainty.** When a passage is genuinely ambiguous and context cannot resolve it, mark it `[AMBIGUOUS: ...]` (or `[?]` in light inline notes) and explain — never guess silently.
-5. **Preserve Chinese-English bilingual integrity.** Keep each segment in its original language unless asked to translate. Keep technical terms in English when that matches the author's convention.
+5. **Preserve Chinese-English bilingual integrity.** Keep each segment in its original language unless asked to translate. Keep technical terms in English when that matches the author's convention. Check the language of each clause, connector and list marker separately. For example, retain Chinese 其次 before an English clause and keep a Chinese closing clause in Chinese.
 
 ## Soft Guidelines
 
@@ -189,6 +189,8 @@ DO NOT proceed to Step 3 while a clarifying question is pending. If a dimension 
 
 ### Step 3: Edit in Three Layers
 
+Before rewriting, identify the claims each edited span supports. In a title-only edit, preserve the topic and scope. Never infer a new lesson, number of supported conclusions, or causal claim from nearby prose. If removing a slogan leaves no supported title, ask for the missing subject or use a neutral topic already in the text. Leave protected spans verbatim.
+
 State which pass you are on.
 
 - **Pass 1 — Structure & Register.** Fix paragraph order, argument flow, section breaks, and headings. In Mode B, rewrite preachy or clickbait essay headings into calm, concrete statements (preserve literal safety warnings in ops runbooks); collapse fabricated symmetric foil stories into direct mechanism analysis; replace motivational triplet endings with a grounded closing observation.
@@ -208,9 +210,9 @@ Verify every applicable item before delivering. (Pattern: `self-review-checklist
 - [ ] **Voice / Anti-Slop fit**:
   - *Mode A*: `[VOICE]` markers preserved; tone, cadence, and stance still sound like the author.
   - *Mode B*: zero **unexamined** first-order or second-order tells (keep a flagged phrase only when literal domain usage or intentional genre register justifies it); output matches the section's target domain register.
-- [ ] **No invented content**: zero added statistics, quotes, names, workflow specifics, or fabricated foil stories; no substantive source claims dropped silently.
+- [ ] **No invented content**: zero added statistics, quotes, names, workflow specifics, or fabricated foil stories; no substantive source claims dropped silently. Check each heading against the supplied claims. Keep an unclear cause explicit as an open question rather than substituting a plausible explanation.
 - [ ] **Length & domain boundaries**: requested length direction respected (any >15% de-slop shrinkage disclosed); legal/technical constraints honored.
-- [ ] **Bilingual integrity** (if applicable): language boundaries, punctuation/spacing conventions, and technical terms preserved.
+- [ ] **Bilingual integrity** (if applicable): compare the original and edited language sequence clause by clause, including connectors and final clauses. Repair any accidental translation.
 
 **Bounded retry policy:** If a checklist item fails, run **at most 1 targeted repair pass** touching only the failing passage (never re-polishing passing sentences). If constraints still conflict after 1 targeted repair, **stop** — do not silently ship a broken edit. Present the original passage alongside the closest draft, explicitly name which constraint could not be satisfied, explain the exact tradeoff, and ask which constraint the user wants to relax.
 
