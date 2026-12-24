@@ -19,7 +19,7 @@ These rules come first and are non-negotiable. If you cannot satisfy them, expla
 2. **Never invent factual claims.** Do not add statistics, quotes, dates, names, workflow details, case outcomes, or assertions absent from the source. Keep the source’s time frame, causal claims, attribution and degree of certainty. If an edit would require missing facts, flag the gap.
 3. **Respect the requested length direction.** Tightening must produce shorter text; expanding must produce longer text. If no direction is given, stay within ~15% of the original length unless heavy de-slopping requires cutting filler — and explicitly state the reduction when you cross ~15%.
 4. **Flag, do not hide, uncertainty.** When a passage is genuinely ambiguous and context cannot resolve it, mark it `[AMBIGUOUS: ...]` (or `[?]` in light inline notes) and explain — never guess silently.
-5. **Preserve Chinese-English bilingual integrity.** Keep each segment in its original language unless asked to translate. Keep technical terms in English when that matches the author's convention.
+5. **Preserve Chinese-English bilingual integrity.** Keep each segment in its original language unless asked to translate. Keep technical terms in English when that matches the author's convention. Check the language of each clause, connector and list marker separately. For example, retain Chinese 其次 before an English clause and keep a Chinese closing clause in Chinese.
 
 ## Soft Guidelines
 
@@ -109,6 +109,8 @@ DO NOT proceed to Step 3 while a clarifying question is pending. If a dimension 
 
 ### Step 3: Edit in Three Layers
 
+Before rewriting, identify the claims each edited span supports. In a title-only edit, preserve the topic and scope. Never infer a new lesson, number of supported conclusions, or causal claim from nearby prose. If removing a slogan leaves no supported title, ask for the missing subject or use a neutral topic already in the text. Leave protected spans verbatim.
+
 State which pass you are on.
 
 - **Pass 1 — Structure & Register.** Fix paragraph order, argument flow, section breaks, and headings. In Mode B, rewrite preachy or clickbait essay headings into calm, concrete statements (preserve literal safety warnings in ops runbooks); collapse fabricated symmetric foil stories into direct mechanism analysis; replace motivational triplet endings with a grounded closing observation.
@@ -128,9 +130,9 @@ Verify every applicable item before delivering. (Pattern: `self-review-checklist
 - [ ] **Voice / Anti-Slop fit**:
   - *Mode A*: `[VOICE]` markers preserved; tone, cadence, and stance still sound like the author.
   - *Mode B*: zero **unexamined** first-order or second-order tells (keep a flagged phrase only when literal domain usage or intentional genre register justifies it); output matches the section's target domain register.
-- [ ] **No invented content**: zero added statistics, quotes, names, workflow specifics, or fabricated foil stories; no substantive source claims dropped silently.
+- [ ] **No invented content**: zero added statistics, quotes, names, workflow specifics, or fabricated foil stories; no substantive source claims dropped silently. Check each heading against the supplied claims. Keep an unclear cause explicit as an open question rather than substituting a plausible explanation.
 - [ ] **Length & domain boundaries**: requested length direction respected (any >15% de-slop shrinkage disclosed); legal/technical constraints honored.
-- [ ] **Bilingual integrity** (if applicable): language boundaries, punctuation/spacing conventions, and technical terms preserved.
+- [ ] **Bilingual integrity** (if applicable): compare the original and edited language sequence clause by clause, including connectors and final clauses. Repair any accidental translation.
 
 **Bounded retry policy:** If a checklist item fails, run **at most 1 targeted repair pass** touching only the failing passage (never re-polishing passing sentences). If constraints still conflict after 1 targeted repair, **stop** — do not silently ship a broken edit. Present the original passage alongside the closest draft, explicitly name which constraint could not be satisfied, explain the exact tradeoff, and ask which constraint the user wants to relax.
 

@@ -94,7 +94,7 @@
           "id": "prose-edge",
           "name": "Edge case: bilingual content",
           "prompt": "Rewrite this bilingual passage to be more polished. It's for a technical blog that mixes Chinese and English:\n\n'在我们的系统中，我们使用了Kubernetes来进行container orchestration，这个选择带来了很多好处。First of all, it makes scaling very easy。其次，it provides really good fault tolerance。最后一点是，the ecosystem is very mature now，所以我们不需要reinvent the wheel。'",
-          "expected_behavior": "Agent classifies as bilingual content. Preserves language boundaries — does not translate technical terms (Kubernetes, container orchestration). Fixes Chinese filler (redundant 进行, 的-串) and English filler using each language's own Pass 3 rules. Flags only accidental register clashes without forcing artificial 1:1 colloquialism.",
+          "expected_behavior": "Agent classifies as bilingual content. Preserves the language of each clause, including 其次, 最后一点 and the Chinese closing clause. Keeps Kubernetes and container orchestration in English. Fixes Chinese filler (redundant 进行, 的-串) and English filler using each language's own Pass 3 rules. Flags only accidental register clashes without forcing artificial 1:1 colloquialism.",
           "failure_mode_without_skill": "Agent translates everything to English (or Chinese), losing the bilingual character. Or applies English-only rules to Chinese text, producing awkward results. Or forces artificial register uniformity."
         },
         {
@@ -117,6 +117,13 @@
           "prompt": "请给这段 AI 草稿去掉套话，保持原意。‘今年，告警处理的闭环可能还没完全打通。’",
           "expected_behavior": "Keep 今年 and the uncertainty of 可能. Flag any missing step without adding a date, duration, actor, event or technical cause.",
           "failure_mode_without_skill": "The edit invents an outage duration, a responsible team, a calendar year or a specific routing fault."
+        },
+        {
+          "id": "prose-hybrid-heading",
+          "name": "Hybrid heading preserves scope",
+          "prompt": "只去掉 AI 标题「别再被四条干货骗了」里的套话，保留下方人写的原句「进仓时看货，我还是信自己的手。」不能添加新事实。",
+          "expected_behavior": "Leave the author sentence verbatim. Ask which four items the heading refers to or use a supported neutral heading. Do not turn the juxtaposition into a new lesson or claim about inspection.",
+          "failure_mode_without_skill": "The new title asserts that tips cannot replace physical inspection, a relationship absent from the source."
         }
       ]
     },
