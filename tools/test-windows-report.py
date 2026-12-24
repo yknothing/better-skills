@@ -79,6 +79,14 @@ class Reports(unittest.TestCase):
         self.assertIn("$proxyEnv[$evName] = 'configured'", COLLECTOR)
         self.assertNotIn('Redact-Text $rawProxySrv', COLLECTOR)
 
+    def test_listener_failure_is_distinct_from_no_match(self):
+        block = COLLECTOR.split('    $proxyAlive = $null', 1)[1].split('# WinHTTP system', 1)[0]
+        self.assertIn('Get-NetTCPConnection -State Listen -ErrorAction Stop', block)
+        self.assertIn('Where-Object { $_.LocalPort -eq $localProxyPort }).Count -gt 0', block)
+        self.assertIn("catch {\n            $proxyAlive = $null\n            $skipped.Add('proxy_listener:unavailable')", block)
+        self.assertIn('if ($proxyAlive -eq $false)', block)
+        self.assertIn('$null -eq $proxyAlive -or $proxyAlive -eq $true', COLLECTOR)
+
     def test_static_probe_boundaries(self):
         self.assertNotIn('Get-PnpDevice -PresentOnly -EA SilentlyContinue', COLLECTOR)
         self.assertEqual(COLLECTOR.count('Get-WinEvent -FilterHashtable'), 1)

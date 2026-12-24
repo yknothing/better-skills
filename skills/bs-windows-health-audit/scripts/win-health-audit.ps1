@@ -1104,9 +1104,15 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
 
     $proxyAlive = $null
     if ($null -ne $localProxyPort) {
-        $l = Get-NetTCPConnection -LocalPort $localProxyPort -State Listen -EA SilentlyContinue | Select-Object -First 1
-        $proxyAlive = [bool]$l
-        if (-not $proxyAlive) {
+        # Query before filtering. An unavailable listener table is not an empty one.
+        try {
+            $listeners = @(Get-NetTCPConnection -State Listen -ErrorAction Stop)
+            $proxyAlive = @($listeners | Where-Object { $_.LocalPort -eq $localProxyPort }).Count -gt 0
+        } catch {
+            $proxyAlive = $null
+            $skipped.Add('proxy_listener:unavailable')
+        }
+        if ($proxyAlive -eq $false) {
             Add-Finding 'P0' 'network_proxy_tls' 'DEAD_SYSTEM_PROXY' "System proxy is enabled ($proxySrv) but no local process is listening on port $localProxyPort." ''
         }
     }
