@@ -150,7 +150,7 @@ better-skills/
 │   └── reviews/           # Skill review and acceptance records
 ├── evaluation/            # Deterministic Gate 4 harness + prompt datasets
 ├── tools/                 # validate.sh (Gate 1) + sync.sh (external sync)
-└── LICENSE                # MIT
+└── LICENSE                # MITNC-1.0
 ```
 
 ## Roadmap
@@ -178,4 +178,4 @@ This repo is honest about its phase. Progress against the published plan:
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MITNC-1.0 — see [LICENSE](LICENSE).
