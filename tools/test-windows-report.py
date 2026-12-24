@@ -70,6 +70,15 @@ class Reports(unittest.TestCase):
         self.assertNotEqual(self.read_report().returncode, 0)
         self.assertEqual(target.read_text(), 'original')
 
+    def test_proxy_privacy_contract(self):
+        self.assertNotIn('--ssl-no-revoke', COLLECTOR)
+        self.assertNotIn('$probeProxyUrl = $chosen', COLLECTOR)
+        self.assertIn("proxy_endpoint:unsupported_or_private", COLLECTOR)
+        self.assertEqual(COLLECTOR.count("'curl.exe' -ArgumentList @('-q'"), 2)
+        self.assertIn('$psi.EnvironmentVariables.Remove($key)', COLLECTOR)
+        self.assertIn("$proxyEnv[$evName] = 'configured'", COLLECTOR)
+        self.assertNotIn('Redact-Text $rawProxySrv', COLLECTOR)
+
     def test_static_probe_boundaries(self):
         self.assertNotIn('Get-PnpDevice -PresentOnly -EA SilentlyContinue', COLLECTOR)
         self.assertEqual(COLLECTOR.count('Get-WinEvent -FilterHashtable'), 1)

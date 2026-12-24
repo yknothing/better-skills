@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Safe, read-only remote SSH runner for bs-windows-health-audit.
 # Uploads win-health-audit.ps1 into the SSH user's private AppData\Local\Temp via scp,
-# invokes PowerShell via -EncodedCommand + -File (avoiding cmd.exe 8191-char limits,
+# invokes PowerShell via a short -EncodedCommand (avoiding cmd.exe 8191-char limits,
 # GBK stdin corruption, and remote shell quoting/injection differences), attempts to clean up
 # the remote temp script on exit, validates JSON, and prints a concise summary or raw JSON.
 
@@ -158,7 +158,7 @@ ssh "${SSH_OPTS[@]}" -- "$HOST" "powershell -NoProfile -NonInteractive -EncodedC
 scp -q "${SCP_OPTS[@]}" -- "$PS_SCRIPT" "${HOST}:${REMOTE_REL_SCP}"
 UPLOADED=1
 
-# Execute read-only auditor via -EncodedCommand wrapper invoking the uploaded -File script
+# Execute read-only auditor via -EncodedCommand wrapper invoking the uploaded script
 ssh "${SSH_OPTS[@]}" -- "$HOST" "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ${PS_RUN_B64}" > "$LOCAL_TMP"
 
 PYTHONIOENCODING=utf-8 python3 - "$LOCAL_TMP" "$OUT_JSON" "$RAW_JSON" <<'PY'

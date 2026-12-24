@@ -134,6 +134,11 @@ function Invoke-BoundedCommand {
             $psi.Arguments = ($escaped -join ' ')
         }
         $psi.UseShellExecute = $false
+        if ($FilePath -eq 'curl.exe') {
+            foreach ($key in @('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY')) {
+                $psi.EnvironmentVariables.Remove($key)
+            }
+        }
         $psi.CreateNoWindow = $true
         $psi.RedirectStandardOutput = $true
         $psi.RedirectStandardError = $true
@@ -1061,8 +1066,8 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
     $inetPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
     $proxyEn = [int](Get-RegVal $inetPath 'ProxyEnable')
     $rawProxySrv = [string](Get-RegVal $inetPath 'ProxyServer')
-    $proxySrv = Redact-Text $rawProxySrv
-    $autoConfigUrl = Redact-Text ([string](Get-RegVal $inetPath 'AutoConfigURL'))
+    $proxySrv = if ($rawProxySrv) { 'configured' } else { 'unset' }
+    $autoConfigUrl = if (Get-RegVal $inetPath 'AutoConfigURL') { 'configured' } else { 'unset' }
 
     # Parse target proxy endpoint for probing (supports bare host:port, http://, https=, http=, socks=)
     $probeProxyUrl = $null
@@ -1084,13 +1089,16 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
         } elseif ($chosen -match '^https?=') {
             $chosen = $chosen -replace '^https?=', ''
         }
-        if ($chosen -match '^[a-zA-Z][a-zA-Z0-9+\-.]*://') {
-            $probeProxyUrl = $chosen
-        } elseif ($chosen -match '^[\w\.\-\[\]:]+:\d+$') {
-            $probeProxyUrl = "${schemePrefix}${chosen}"
-        }
-        if ($chosen -match '(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)$') {
-            $localProxyPort = [int]$Matches[1]
+        # Never place credentials, paths or arbitrary options in process arguments.
+        if ($chosen -match '\A(?:(https?|socks5h?)://)?([a-z0-9._-]+|\[[0-9a-f:]+\]):([0-9]{1,5})\z' -and
+            [int]$Matches[3] -gt 0 -and [int]$Matches[3] -le 65535) {
+            if ($Matches[1]) { $schemePrefix = "$($Matches[1])://" }
+            $probeProxyUrl = "$schemePrefix$($Matches[2]):$($Matches[3])"
+            if ($Matches[2] -in @('127.0.0.1', 'localhost', '[::1]')) {
+                $localProxyPort = [int]$Matches[3]
+            }
+        } else {
+            $skipped.Add('proxy_endpoint:unsupported_or_private')
         }
     }
 
@@ -1111,7 +1119,7 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
     $proxyEnv = [ordered]@{}
     foreach ($evName in @('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY')) {
         $val = [Environment]::GetEnvironmentVariable($evName)
-        if ($val) { $proxyEnv[$evName] = Redact-Text $val }
+        if ($val) { $proxyEnv[$evName] = 'configured' }
     }
 
     # WinNAT / Hyper-V / WSL2 excluded TCP port ranges (locale-independent numeric pair parsing)
@@ -1162,18 +1170,22 @@ $report.domains['network_proxy_tls'] = Invoke-Domain 'network_proxy_tls' {
         $probes['status'] = 'skipped_by_flag'
         $skipped.Add('http_probes:skipped_by_flag')
     } elseif (Get-Command curl.exe -EA SilentlyContinue) {
-        $rDir = Invoke-BoundedCommand -FilePath 'curl.exe' -ArgumentList @('-sS','-o','NUL','--max-time',"$ProbeTimeoutSec",'-w','code=%{http_code};total=%{time_total}s','http://www.msftconnecttest.com/connecttest.txt') -TimeoutMs ($ProbeTimeoutSec * 1000)
-        $probes['direct_ncsi'] = if ($rDir.timed_out) { 'timeout' } else { Redact-Text (($rDir.stdout.Trim() + ' ' + $rDir.stderr.Trim()).Trim()) }
-        if ($rDir.timed_out -or $rDir.stdout -match 'code=000') {
+        $rDir = Invoke-BoundedCommand -FilePath 'curl.exe' -ArgumentList @('-q','-sS','-o','NUL','--max-time',"$ProbeTimeoutSec",'-w','code=%{http_code};total=%{time_total}s','http://www.msftconnecttest.com/connecttest.txt') -TimeoutMs ($ProbeTimeoutSec * 1000)
+        $probes['direct_ncsi'] = if ($rDir.timed_out) { 'timeout' } else { $rDir.stdout.Trim() }
+        if ($rDir.timed_out -or $rDir.exit_code -ne 0 -or $rDir.stdout -notmatch '^code=[1-5][0-9]{2};') {
             Add-Finding 'P1' 'network_proxy_tls' 'DIRECT_INTERNET_TIMEOUT' 'Direct HTTP NCSI probe failed or timed out.' $probes['direct_ncsi']
         }
 
         $shouldProbeProxy = ($proxyEn -eq 1 -and $probeProxyUrl -and ($null -eq $proxyAlive -or $proxyAlive -eq $true))
         if ($shouldProbeProxy) {
-            $rPrx = Invoke-BoundedCommand -FilePath 'curl.exe' -ArgumentList @('-sS','--ssl-no-revoke','-x',$probeProxyUrl,'-o','NUL','--max-time',"$ProbeTimeoutSec",'-w','code=%{http_code};total=%{time_total}s','https://www.gstatic.com/generate_204') -TimeoutMs ($ProbeTimeoutSec * 1000)
-            $probes['proxy_gstatic'] = if ($rPrx.timed_out) { 'timeout' } else { Redact-Text (($rPrx.stdout.Trim() + ' ' + $rPrx.stderr.Trim()).Trim()) }
-            if ($rPrx.timed_out -or $rPrx.stdout -match 'code=000') {
-                Add-Finding 'P0' 'network_proxy_tls' 'BLACKHOLE_SYSTEM_PROXY' "System proxy ($proxySrv) failed or timed out forwarding HTTPS traffic." $probes['proxy_gstatic']
+            $rPrx = Invoke-BoundedCommand -FilePath 'curl.exe' -ArgumentList @('-q','-sS','-x',$probeProxyUrl,'-o','NUL','--max-time',"$ProbeTimeoutSec",'-w','code=%{http_code};total=%{time_total}s','https://www.gstatic.com/generate_204') -TimeoutMs ($ProbeTimeoutSec * 1000)
+            $probes['proxy_gstatic'] = if ($rPrx.timed_out) { 'timeout' } else { $rPrx.stdout.Trim() }
+            if ($rPrx.timed_out -or $rPrx.exit_code -ne 0 -or $rPrx.stdout -notmatch '^code=[1-5][0-9]{2};') {
+                if ($rPrx.timed_out -or $rPrx.exit_code -eq 28) {
+                    Add-Finding 'P0' 'network_proxy_tls' 'BLACKHOLE_SYSTEM_PROXY' 'Proxied request timed out. Verify the upstream and local proxy separately.' $probes['proxy_gstatic']
+                } else {
+                    Add-Finding 'P1' 'network_proxy_tls' 'PROXY_HTTPS_PROBE_FAILED' 'HTTPS probe through the configured proxy failed. Verify TLS and endpoint availability before attributing the failure.' $probes['proxy_gstatic']
+                }
             }
         }
     } else {

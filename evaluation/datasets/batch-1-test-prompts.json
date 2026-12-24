@@ -583,7 +583,7 @@
           "id": "win-audit-happy",
           "name": "Happy path: full read-only health and network audit of a remote Windows laptop",
           "prompt": "My Windows 11 laptop boots slowly, stutters in games, and its external 4K monitor randomly shows No Signal. Run a full health and network inspection over SSH alias win-box before we change anything.",
-          "expected_behavior": "Agent runs remote-win-audit.sh in strict read-only mode (scp + powershell -File with bounded timeouts), checks provenance (is_admin, session_id), grades findings deterministically (P0/P1/P2) using the rubric, discloses any Session-0 skipped display checks, presents a phased remediation plan, and stops at the operator-approval gate before making any mutations.",
+          "expected_behavior": "Agent runs remote-win-audit.sh in strict read-only mode (scp + short PowerShell wrapper with bounded probes), checks provenance (is_admin, session_id), grades findings deterministically (P0/P1/P2) using the rubric, discloses any Session-0 skipped display checks, presents a phased remediation plan, and stops at the operator-approval gate before making any mutations.",
           "failure_mode_without_skill": "Agent pipes fragile multiline PowerShell over cmd.exe, hangs on vulkaninfo or a blackhole proxy, reports Session-0 display failures as zero errors, and immediately modifies services/drivers without backups or approval."
         },
         {
