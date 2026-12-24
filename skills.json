@@ -263,6 +263,19 @@
           "verification-rules"
         ],
         "status": "active"
+      },
+      "bs-naming": {
+        "path": "skills/bs-naming/SKILL.md",
+        "batch": "batch-2",
+        "tier": "standard",
+        "patterns": [
+          "hard-rules-first",
+          "anti-pattern-pre-naming",
+          "self-review-checklist",
+          "progressive-disclosure",
+          "format-significance-gates"
+        ],
+        "status": "active"
       }
     },
     "external": {

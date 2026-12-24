@@ -30,7 +30,7 @@ These triggers are documented as design intent, not as data we currently collect
 | Tier | When to Use | Example Candidates |
 |------|-------------|-------------------|
 | **Deep** | High frequency + high failure cost | bs-prdefine, bs-ui-master, bs-goal-loop |
-| **Standard** | Normal frequency + moderate cost | bs-sw-master, bs-prose-master, bs-visual-article, bs-skill-auditor, bs-skill-forge, bs-windows-health-audit |
+| **Standard** | Normal frequency + moderate cost | bs-sw-master, bs-prose-master, bs-naming, bs-visual-article, bs-skill-auditor, bs-skill-forge, bs-windows-health-audit |
 | **Lightweight** | High frequency + low failure cost | bs-social-card |
 
 Tier is authoritative in `skills.json` and mirrored as a `# tier:` frontmatter comment; a structured YAML tier field remains deferred.

@@ -10,7 +10,7 @@ Better-Skills self-developed skills use the `bs-` prefix, such as `bs-ui-master`
 
 ## What's actually in here today
 
-- **15 self-developed skills** under `skills/`: `bs-prdefine`, `bs-insight-product`, `bs-prospect-customer`, `bs-ui-master`, `bs-sw-master`, `bs-reflect-loop`, `bs-prose-master`, `bs-visual-article`, `bs-social-card`, `bs-skill-forge`, `bs-skill-auditor`, `bs-ppt-master`, `bs-uml-master`, `bs-goal-loop`, `bs-windows-health-audit`
+- **16 self-developed skills** under `skills/`: `bs-prdefine`, `bs-insight-product`, `bs-prospect-customer`, `bs-ui-master`, `bs-sw-master`, `bs-reflect-loop`, `bs-prose-master`, `bs-naming`, `bs-visual-article`, `bs-social-card`, `bs-skill-forge`, `bs-skill-auditor`, `bs-ppt-master`, `bs-uml-master`, `bs-goal-loop`, `bs-windows-health-audit`
 - **10 external references** declared in `external/sources.yaml` (`brainstorming`, `pptx`, `grill-me`, `grilling`, `writing-great-skills`, `learn-skill`, `emil-design-eng`, `review-animations`, `animation-vocabulary`, `show-me`); `bash tools/sync.sh` clones the upstream repos and symlinks them under `external/`
 - **Pattern library** at `docs/patterns/README.md` — 61 named patterns, each backed by a machine-readable per-pattern file
 - **Research notes** at `docs/research/` — analysis of 12 top skill repositories, including [`mattpocock-analysis.md`](docs/research/mattpocock-analysis.md), [`learn-skill-analysis.md`](docs/research/learn-skill-analysis.md), and [`emilkowalski-analysis.md`](docs/research/emilkowalski-analysis.md). Other citations are missing today and will be added in Phase 3.
@@ -48,6 +48,7 @@ Better-Skills self-developed skills use the `bs-` prefix, such as `bs-ui-master`
 | 21 | `review-animations` | Reference | standard | Design |
 | 22 | `animation-vocabulary` | Reference | lightweight | Design |
 | 23 | `show-me` | Reference | lightweight | General |
+| 24 | `bs-naming` | Build | standard | Content |
 | 24 | `bs-goal-loop` | Build | deep | General |
 | 25 | `bs-windows-health-audit` | Build | standard | Engineering |
 
