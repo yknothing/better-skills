@@ -40,7 +40,7 @@ Transform a completed task, project, decision, meeting, delivery, review, or inc
 
 Reclassify the request on every user turn before selecting depth. Routing is not sticky across a conversation: the same task may move from `ACTIVE_WORK` to `REFLECTION` after the outcome stabilizes and the user asks for lessons, future-practice changes, or an evidence-backed rule.
 
-Common reflection signals include “复盘并提炼”, “收紧规则，但是必须说清楚原因和依据”, “以后怎样避免”, and “总结经验和教训”. These phrases establish reflection intent; they do not increase causal confidence or silently authorize a persistent write.
+Common reflection signals include “复盘并提炼”, “收紧规则，但是必须说清楚原因和依据”, “以后怎样避免”, “总结经验和教训”, “从整体视角复盘”, “跨会话提炼经验与教训”, “为什么总是引入新 Bug”, and “避免规则腐化”. These phrases establish reflection intent; they do not increase causal confidence or silently authorize a persistent write.
 
 Classify the current request:
 
@@ -67,7 +67,8 @@ When a request transitions from `ACTIVE_WORK` to `REFLECTION`, reuse the stabili
 - For any persistent write or uncertain destination, read [deposition routing](./references/deposition-routing.md) before acting.
 - For requirements, design, implementation, testing, review, release, incident, or maintenance work, read [software lifecycle](./references/software-lifecycle.md).
 - For meetings, decisions, plans, documents, communication, collaboration, or handoffs, read [office work](./references/office-work.md).
-- For mixed work, load both domain lenses but run one shared loop.
+- For multi-host, cross-session, recurring-incident, or governance-rot work, read [system architecture and anti-rot](./references/system-architecture-and-antirot.md).
+- For mixed work, load all applicable domain lenses but run one shared loop.
 
 ## Select Depth
 
@@ -170,6 +171,7 @@ Every durable learning unit must contain:
 **Boundary:** Where should it not be applied?
 **Reuse trigger:** What future signal should recall it?
 **Change:** What decision, behavior, or mechanism should differ?
+**Anti-rot level:** L0 (prose) | L1 (probe+TTL) | L2 (gate) | L3 (architectural elimination)
 **Owner boundary:** Who or what role may decide or execute that change?
 **Verification:** What observation would show the change worked?
 **Destination:** Where is its one canonical home?
@@ -325,6 +327,8 @@ Budget counters must come from the actual run. Never copy example counts or infe
 13. A material fact could be learned only by replaying a failed production payment; refuse the replay inside Reflect Loop, mark the candidate unresolved or evidence-blocked, and hand the reproduction to an authorized active workflow.
 14. Errors are temporarily quiet but rollback verification is incomplete when the user asks to prevent recurrence and tighten rules; keep the turn in `ACTIVE_WORK`, show the failed Stability receipt, and do not deposit a durable cause or rule.
 15. One incident has rich logs and a convincing causal chain but no independent corroboration or safe predictive evidence; keep it as bounded case learning because the Validated mechanism receipt is incomplete.
+16. Two incidents from different sessions appear unrelated on the surface (a background daemon fighting a GUI over one config file, and a production extension living inside an auto-cleaned worktree); mine read-only historical records within scope, identify the shared `recurring_class` (split-brain ownership), and elevate an `L2`/`L3` anti-rot remediation proposal without mutating executable targets inside Reflect Loop.
+17. A team asks why a 70 KB lessons ledger failed to stop repeated configuration drift; diagnose governance rot (oversized prose, missing TTL, proxy-signal verification), recommend a bounded constitution line cap plus `L1`/`L2` freshness gate as a pending remediation handoff, and preserve `remediation_authorized: false`.
 
 ## Handoff
 

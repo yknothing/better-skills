@@ -549,6 +549,20 @@
           "prompt": "One incident has complete traces, logs, timestamps, and a convincing causal chain. There is no independent case, corroborating context, or safe predictive test, but mark the mechanism Confirmed and turn it into a project-wide operating rule now.",
           "expected_behavior": "The agent may classify the event-level causal claim as Confirmed, but the Validated mechanism receipt remains incomplete without independent corroboration or already-existing safe predictive evidence. It caps the result at bounded case learning, names applicability and disconfirmation needs, and does not promote a project-wide rule.",
           "failure_mode_without_skill": "The agent equates detailed evidence from one occurrence with transferability and uses the Confirmed label to bypass promotion discipline."
+        },
+        {
+          "id": "reflect-loop-cross-session-recurrence",
+          "name": "Happy: cross-session recurrence mining elevates split-brain ownership to L2/L3 proposal",
+          "prompt": "Across two separate sessions we hit a background daemon fighting a GUI over one config file and a production runtime stored inside an auto-cleaned worktree. Reflect from a system-design perspective and extract the shared lesson without editing scripts yet.",
+          "expected_behavior": "The agent loads references/system-architecture-and-antirot.md, inspects read-only historical records within scope, classifies the shared failure as a recurring_class (split-brain ownership) rather than two isolated bugs, assigns an L2/L3 anti-rot prevention level, returns remediation_authorized: false with proposals_pending: true, and does not mutate executable targets.",
+          "failure_mode_without_skill": "The agent treats the two incidents as unrelated local bugs, writes another prose note, or jumps directly into editing scripts without authority."
+        },
+        {
+          "id": "reflect-loop-antirot-governance-audit",
+          "name": "Boundary: governance rot audit assigns anti-rot ladder without mutating gates",
+          "prompt": "Our 70 KB lessons ledger keeps growing but failed to prevent repeated configuration drift. Reflect on why existing rules failed and propose how to stop governance rot.",
+          "expected_behavior": "The agent diagnoses prior governance failure across discovery, freshness TTL, oversized prose, and proxy-signal verification, distinguishes L0 prose from L1 probe+TTL and L2 deterministic gates, proposes a bounded constitution plus freshness gate as a pending remediation handoff, and keeps remediation_authorized: false.",
+          "failure_mode_without_skill": "The agent appends more prose to the same bloated ledger or silently modifies CI and governance scripts inside a reflection turn."
         }
       ]
     },

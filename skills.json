@@ -147,7 +147,7 @@
           "self-review-checklist"
         ],
         "status": "active",
-        "notes": "Evidence-bounded reflection and context-aware deposition for software lifecycle and office work."
+        "notes": "Evidence-bounded reflection and context-aware deposition for software lifecycle, office work, and cross-session system architecture / anti-rot governance."
       },
       "bs-skill-auditor": {
         "path": "skills/bs-skill-auditor/SKILL.md",
