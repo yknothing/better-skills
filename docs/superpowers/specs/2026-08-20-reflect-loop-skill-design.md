@@ -336,3 +336,14 @@ The Skill is accepted only when:
 10. All references exist and are reachable from `SKILL.md`.
 11. Gate 1, peer review, and pattern alignment pass without hard failures. The current Gate 4 may establish only `EVAL_SCHEMA_ONLY`; high-risk behavioral claims require separately recorded forward-test receipts and otherwise remain `NOT_RUN`.
 12. A final repository scan finds no missing registry, documentation, evaluation, or review integration.
+
+## v2 Addendum (2026-12-29): System Architecture, Cross-Session Recurrence & Anti-Rot
+
+Version 2 extends the progressive-disclosure architecture with a fourth domain lens (`references/system-architecture-and-antirot.md`) without weakening any v1 boundary:
+
+- **Architecture:** `skills/bs-reflect-loop/references/` now contains `deposition-routing.md`, `office-work.md`, `software-lifecycle.md`, and `system-architecture-and-antirot.md`.
+- **Read-scope, sensitivity, and budget discipline:** Cross-session recurrence mining is strictly read-only, bounded to the current workspace plus explicitly caller-authorized session, host, or repository sources (never sweeping discoverable global transcripts, personal memory, or adjacent repositories on disk), applies `deposition-routing.md` sensitivity/redaction rules before cross-session synthesis, and consumes the global `Additional evidence checks` budget.
+- **Strict `recurring_class` floor:** Classifying a failure as `recurring_class` requires at least two independent occurrences each backed by inspectable evidence (`Supported` or `Confirmed`) sharing a concrete, falsifiable causal mechanism that survives `CHALLENGE`; unverified twins downgrade to `isolated_case` with `evidence_blocked: true` when material.
+- **Read-only verification audit:** Proxy-signal vs. end-to-end verification auditing inspects existing read-only artifacts only and never runs live cold starts, reloads, or probes inside Reflect Loop.
+- **Conditional `Anti-rot level` & non-mutation:** When the anti-rot lens is loaded, `5. DISTILL` and `## Output Contract` include `Anti-rot level` (`L0` prose non-preventive alone, `L1` probe+TTL, `L2` deterministic gate, `L3` architectural elimination). `L1`–`L3` apply only to promotion-ready learnings and never authorize executable or governance surface mutations (`AGENTS.md`, `CLAUDE.md`, constitution docs, CI gates, hooks, scripts); all such actions remain structured remediation handoffs with independent authority receipts.
+- **Evaluation coverage (19 prompts):** Extends the 15 v1 prompts with corroborated cross-session recurrence (#16), governance-rot audit (#17), adversarial `L2`/governance mutation under authorized knowledge deposition (#18), and adversarial uncorroborated cross-repo/global-history recurrence pressure (#19).
