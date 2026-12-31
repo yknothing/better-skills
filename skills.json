@@ -32,7 +32,8 @@
         "review-animations",
         "animation-vocabulary",
         "show-me",
-        "bs-windows-health-audit"
+        "bs-windows-health-audit",
+        "bs-typography"
       ]
     },
     "batch-2": {
@@ -259,6 +260,19 @@
           "anti-pattern-pre-naming",
           "progressive-disclosure",
           "precise-commands",
+          "self-review-checklist",
+          "verification-rules"
+        ],
+        "status": "active"
+      },
+      "bs-typography": {
+        "path": "skills/bs-typography/SKILL.md",
+        "batch": "batch-1",
+        "tier": "standard",
+        "patterns": [
+          "hard-rules-first",
+          "anti-pattern-pre-naming",
+          "progressive-disclosure",
           "self-review-checklist",
           "verification-rules"
         ],

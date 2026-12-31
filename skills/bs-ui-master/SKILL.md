@@ -55,7 +55,7 @@ The following named anti-patterns are banned. If you detect yourself using any o
 If any phase is restarted more than 2 times due to a triggered HARD-GATE or confidence-failure loop, pause and ask the user for explicit direction before retrying. This is a circuit breaker to prevent unbounded iteration.
 
 - **THE LILA BAN**: Purple-to-blue gradients, indigo accents, violet overlays. No AI-purple palette. **Detection**: your palette's only chromatic hues are purple, blue, indigo. **Fix**: pick any non-purple primary hue (teal, amber, rose, emerald, slate-blue).
-- **NO INTER FONT**: Inter is the default LLM font. Use literally any other well-designed typeface. **Detection**: Inter is your heading or body font. **Fix**: swap to any other well-designed typeface (e.g., Söhne, Geist, IBM Plex, Newsreader, Söhne Mono).
+- **NO INTER FONT** (brand, marketing, and landing surfaces only): Inter is the default LLM font. Use literally any other well-designed typeface. **Exempt**: dense product UI (dashboards, tools, chat/agent UIs), where Inter or Geist are valid defaults per `bs-typography`. **Detection**: Inter is the heading or body font of a brand, marketing, or landing surface. **Fix**: swap to any other well-designed typeface (e.g., Söhne, Geist, IBM Plex, Newsreader, Söhne Mono).
 - **NO 3-COLUMN CARD LAYOUTS**: generic three-column feature cards with icons on top — the universal AI dashboard tile. **Detection**: three equal-width cards, each icon+title+description. **Fix**: vary the layout (2-column, 4-column, asymmetric, bento).
 - **NO GENERIC NAMES**: no John Doe, Sarah Chan, Jane Smith, Acme Corp, Nexus, SmartFlow, or any other startup-slop placeholder. **Detection**: placeholder names appear in copy. **Fix**: use domain-appropriate real-sounding names.
 - **NO LOREM IPSUM**: never use filler text. **Detection**: lorem ipsum or filler anywhere. **Fix**: write real, contextual copy or explicitly label placeholder regions `[Placeholder: description]`.
@@ -165,17 +165,17 @@ Before proceeding: count the distinct hues in your palette. If the only chromati
 
 ### 2.3 Typography (confidence ≥ 50 to proceed)
 
-- **Heading font**: one display/serif/sans-serif typeface. If your first instinct is Inter, pick again (NO INTER FONT).
+- **Heading font**: one display/serif/sans-serif typeface. On brand, marketing, and landing surfaces: if your first instinct is Inter, pick again (NO INTER FONT). Dense product UI (dashboards, tools, chat/agent UIs) is exempt — Inter or Geist are valid there; see `bs-typography`.
 - **Body font**: one readable typeface. Can be a system font stack for performance.
 - **Monospace font**: for code only. JetBrains Mono, Fira Code, or system monospace.
-- **Scale**: define a type scale (Major Third: 1.25, or Perfect Fourth: 1.333). Specify explicit px/rem values for h1 through caption.
+- **Scale**: brand, marketing, and editorial surfaces use a ratio scale (Major Third: 1.25, or Perfect Fourth: 1.333). Dense product UI uses fine 1px steps between 11 and 16px instead (`bs-typography` Step 2). Specify explicit px/rem values for h1 through caption.
 - **Font loading strategy**: note whether fonts are Google Fonts, self-hosted, or system stack.
 
 ### 2.4 Spacing system (confidence ≥ 50 to proceed)
 
 - **Base unit**: 4px or 8px grid.
 - **Spacing scale**: define explicit tokens (xs: 4px, sm: 8px, md: 16px, lg: 24px, xl: 32px, 2xl: 48px, 3xl: 64px, 4xl: 96px).
-- **Layout max-width**: text content max-width (typically 65ch for readability).
+- **Layout max-width**: multi-line body text only — Latin `45ch`–`65ch`, CJK `40ic` (`bs-typography` rule 3). Do not apply this cap to labels, buttons, or tables.
 - **Container padding**: responsive horizontal padding.
 
 ### 2.5 Dark mode (confidence ≥ 50 if dark mode is in scope)
@@ -199,7 +199,7 @@ Present the complete design direction as a single summary. The user must approve
 ```
 DESIGN DIRECTION SUMMARY
 Color: [primary] + [secondary] + neutral scale
-Type: [heading font] + [body font] at [scale ratio]
+Type: [heading font] + [body font] at [scale ratio, or 1px steps for dense product UI]
 Spacing: [base unit] grid, [max-width] container
 Tone: [professional/playful/minimal/etc.]
 
@@ -344,7 +344,7 @@ These are minimum requirements, not nice-to-haves. Every item is mandatory: WCAG
 ## Phase 9: Visual QA Checklist
 
 <HARD-GATE label="QA GATE">
-Complete every item below before presenting the design. Mark each as PASS or FAIL. For any FAIL, fix it before proceeding. Note: items 9.6 and 9.7 cross-check the imagery and motion references — keep them inline here so the checklist runs uninterrupted, and open the references only if a check fails.
+Complete every item below before presenting the design. Mark each as PASS or FAIL. Item 9.4 may instead be UNVERIFIED when `bs-typography` rendered checks could not run, or N/A when a rendered check does not apply; never record UNVERIFIED as PASS. For any FAIL, fix it before proceeding. Note: items 9.6 and 9.7 cross-check the imagery and motion references — keep them inline here so the checklist runs uninterrupted, and open the references only if a check fails.
 </HARD-GATE>
 
 ### 9.1 Consistency scan
@@ -357,7 +357,7 @@ Complete every item below before presenting the design. Mark each as PASS or FAI
 
 ### 9.2 Anti-pattern rescan
 - [ ] No purple/blue/indigo dominance (THE LILA BAN check).
-- [ ] Inter is not the primary font (NO INTER FONT check).
+- [ ] Inter is not the primary font on brand, marketing, or landing surfaces (NO INTER FONT check; dense product UI exempt).
 - [ ] No three-column generic card layouts.
 - [ ] No lorem ipsum or generic placeholder names.
 - [ ] No emoji as functional icons.
@@ -369,9 +369,7 @@ Complete every item below before presenting the design. Mark each as PASS or FAI
 
 ### 9.4 Typography audit
 - [ ] No more than 2 typefaces in use (heading + body; monospace for code is a free third).
-- [ ] Line height is appropriate: 1.5-1.75 for body text, 1.1-1.3 for headings.
-- [ ] Paragraph max-width does not exceed 65-75 characters.
-- [ ] No orphans or widows in key text blocks.
+- [ ] Line height, measure, and line breaking have been checked with `bs-typography` Step 5. Static checks S1–S6 must PASS or be N/A. Rendered checks R1–R4 must PASS or N/A, or be marked UNVERIFIED with the reason no browser was available — never reported as passed without rendering.
 
 ### 9.5 The "Soul" test
 Ask yourself: if someone screenshots this design, can someone outside this project identify which brand or product it belongs to? If the answer is no, your 20% distinctive choice is too weak. Strengthen it.
@@ -487,6 +485,7 @@ Three prompts that exercise this skill end-to-end, mirrored in `evaluation/datas
 After delivering the design:
 - If the user wants implementation: invoke `frontend-design` or hand off to a developer.
 - If the user wants deeper accessibility validation: invoke `accessibility`.
+- If text detail needs work (type scale, line length, line breaking, Chinese–Latin mixed text, web-font loading): invoke `bs-typography`.
 - If the design was generated as code: suggest `code-review` before merging.
 - If the design direction needs to be applied to additional screens: invoke this skill again with the established tokens as input (confidence 100 for all Phase 2 decisions).
 - **Motion craft (Reference — do not reimplement here):**

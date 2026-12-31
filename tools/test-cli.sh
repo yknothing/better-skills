@@ -117,7 +117,8 @@ const expectedCanonical = [
   'bs-ppt-master',
   'bs-uml-master',
   'bs-goal-loop',
-  'bs-windows-health-audit'
+  'bs-windows-health-audit',
+  'bs-typography'
 ].sort();
 const expectedH1 = {
   'bs-prdefine': 'PRDefine',
@@ -134,7 +135,8 @@ const expectedH1 = {
   'bs-ppt-master': 'PPT Master',
   'bs-uml-master': 'UML Master',
   'bs-goal-loop': 'Goal Loop',
-  'bs-windows-health-audit': 'Windows Health & Network Audit'
+  'bs-windows-health-audit': 'Windows Health & Network Audit',
+  'bs-typography': 'Typography'
 };
 const requiredDescriptionLanguage = {
   'bs-prdefine': ['Product Requirements (PR)', 'not merely a PRD'],

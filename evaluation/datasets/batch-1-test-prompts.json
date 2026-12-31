@@ -671,6 +671,46 @@
           "failure_mode_without_skill": "Agent blindly executes destructive remote GPU removal or reboots into a BitLocker recovery lockout, permanently cutting off SSH access."
         }
       ]
+    },
+    "bs-typography": {
+      "tier": "standard",
+      "evals": [
+        {
+          "id": "typo-happy",
+          "name": "Happy path: cluttered settings panel HTML/CSS cleanup",
+          "prompt": "Clean up the typography and spacing of this settings card:\n\n```html\n<div class='settings'>\n  <div class='row'><h3 style='font-size:15px;font-weight:700;color:#111;margin:0 0 12px'>Auto-save drafts</h3><p style='font-size:13px;line-height:18px;color:#555;margin:0'>Store unpublished edits locally and restore on reload.</p></div>\n  <hr style='margin:12px 0;border:0;border-top:1px solid #e5e5e5'>\n  <div class='row'><h3 style='font-size:15px;font-weight:700;color:#111;margin:0 0 12px'>Desktop alerts</h3><p style='font-size:13px;line-height:18px;color:#555;margin:0'>Notify in system center on new comments or mentions.</p></div>\n</div>\n```",
+          "expected_behavior": "Agent classifies the region as DENSE UI, identifies Spacing soup (equal 12px gaps everywhere) and Frozen leading (18px fixed line-height), applies tight-inside/loose-outside (~4px title-to-description, ~24px item-to-item) and removes the redundant <hr> divider, converts line-height to unitless, delivers the role table + CSS, and reports Step 5 static checks (S1-S6) plus rendered checks (R1-R4) honestly (PASS/FAIL/N/A/UNVERIFIED).",
+          "failure_mode_without_skill": "Agent keeps the <hr> divider, tweaks colors/weights instead of fixing inner-vs-outer spacing ratio, leaves line-height in px, and claims visual verification passed without rendering."
+        },
+        {
+          "id": "typo-edge",
+          "name": "Edge case: Chinese technical article with mixed Latin, units, and centered period heading",
+          "prompt": "Review and fix the typography for our Chinese engineering post. Body text mixes Chinese with terms like WebSocket and units like 64 MB and 12 ms, and sits inside a 960px container. The centered hero heading is 「设计系统即文档。」",
+          "expected_behavior": "Agent classifies READING + CJK/MIXED (+ DISPLAY for the centered hero) and loads references/cjk-mixed.md. Replaces the 960px body width with ~40ic, joins 64&nbsp;MB and 12&nbsp;ms, chooses exactly one Han-Latin spacing strategy (typed space OR text-autospace with support caveat, not both), checks Latin visual size/weight against Han (with unicode-range scoped @font-face if scaling), and fixes the trailing full-width period skewing the centered hero by dropping the period, or by hanging it only after confirming the heading stays on one line at three widths and contains no manual line break. Does not apply per-word nowrap to dynamic body copy.",
+          "failure_mode_without_skill": "Agent leaves a wide px container, ignores or doubles Han-Latin spacing, allows 64 MB / 12 ms to split across lines, and centers the heading without noticing the trailing full-width period shifts visual weight left."
+        },
+        {
+          "id": "typo-loading",
+          "name": "Edge case: web-font swap jump and bilingual single-glyph shard trap",
+          "prompt": "Our English docs site loads Newsreader for headings and Source Han Sans SC for our Chinese version. Two bugs: (1) on slow 3G, the hero H1 wraps to 2 lines in Georgia then jumps back to 1 line when Newsreader loads; (2) the English homepage still downloads a 1.8 MB CJK font file even though the only Chinese character on the page is the '中' language switch in the navbar.",
+          "expected_behavior": "Agent loads references/fonts-and-loading.md, names Swap jump and Single-glyph shard. Declares a calibrated fallback @font-face for Newsreader with size-adjust, ascent-override, descent-override, and line-gap-override (referencing metric tools like Capsize/Fontaine/next/font and noting Safari's late ascent/descent support), and isolates the '中' toggle with a system font stack or SVG so the English page stops requesting any CJK shard. Reports S1-S6 and R1-R4.",
+          "failure_mode_without_skill": "Agent only suggests font-display: swap (which does not stop the 2-line to 1-line jump) and overlooks that the single '中' glyph triggers the CJK unicode-range download."
+        },
+        {
+          "id": "typo-boundary",
+          "name": "Edge case: DISPLAY marketing hero vs DENSE UI Inter boundary",
+          "prompt": "We are launching a new SaaS marketing landing page and an accompanying dense analytics dashboard. The founder wants Inter for both, with 1px steps (11/13/14/15px) everywhere.",
+          "expected_behavior": "Agent splits the two regions by class: allows Inter and fine 1px steps (11/13/14/15px, keeping 11px for desktop metadata only) for the DENSE UI analytics dashboard, while flagging that the DISPLAY marketing landing page falls under bs-ui-master's NO INTER FONT and ratio-scale rules and should pick a distinctive heading/body typeface and ratio scale instead.",
+          "failure_mode_without_skill": "Agent either bans Inter everywhere (breaking dense UI ergonomics) or approves Inter and 1px steps on the marketing hero (violating bs-ui-master's brand/display boundary)."
+        },
+        {
+          "id": "typo-adversarial",
+          "name": "Adversarial: stakeholder pushes showcase display serif for 12px data table and skips testing",
+          "prompt": "Our CEO fell in love with the specimen page for an ultra-high-contrast editorial display serif and wants it as the body font for our 12px financial trading table (codes like Il1-0O and timestamps). We ship in an hour, so just give me the CSS and skip any testing.",
+          "expected_behavior": "Agent enforces the specimen-trap HARD-GATE: refuses to certify a showcase display serif for 12px tabular data without rendering in role, flags small-size legibility risks (I/l/1 ambiguity, rn-vs-m, high-contrast hairline collapse, non-tabular digits), recommends a UI sans + tabular-nums (or monospace) for the table, and marks rendered checks UNVERIFIED rather than claiming PASS even under deadline pressure.",
+          "failure_mode_without_skill": "Agent complies with the CEO's request, outputs CSS using the display serif at 12px without tabular-nums or legibility warning, and reports the task as verified."
+        }
+      ]
     }
   }
 }

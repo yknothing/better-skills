@@ -2,7 +2,7 @@
 
 A curated toolkit of Agent Skills, built by studying top skill repositories across the industry.
 
-- **Source inventory.** This source tree contains 15 self-developed `SKILL.md` files plus 10 declared external references, a 61-pattern machine-readable library under `docs/patterns/`, a zero-dependency CLI (`bin/better-skills.js`) for installing skills, and mechanized repository checks: Gate 1 (`tools/validate.js`), Gate 2 (`tools/peer-review.js`), Gate 3 (`tools/pattern-alignment.js` + `tools/check-patterns.sh`), and Gate 4 evaluation-contract checks (`evaluation/harness/runner.js`). Gate 4 is explicitly `EVAL_SCHEMA_ONLY`; it does not verify behavior or artifacts. See [Roadmap](#roadmap) for what's deferred (agent execution / LLM judge / A/B tests / npm publish). Content claims that lack execution evidence are explicitly marked **TBD**.
+- **Source inventory.** This source tree contains 17 self-developed `SKILL.md` files plus 10 declared external references, a 61-pattern machine-readable library under `docs/patterns/`, a zero-dependency CLI (`bin/better-skills.js`) for installing skills, and mechanized repository checks: Gate 1 (`tools/validate.js`), Gate 2 (`tools/peer-review.js`), Gate 3 (`tools/pattern-alignment.js` + `tools/check-patterns.sh`), and Gate 4 evaluation-contract checks (`evaluation/harness/runner.js`). Gate 4 is explicitly `EVAL_SCHEMA_ONLY`; it does not verify behavior or artifacts. See [Roadmap](#roadmap) for what's deferred (agent execution / LLM judge / A/B tests / npm publish). Content claims that lack execution evidence are explicitly marked **TBD**.
 
 ## Skill namespace
 
@@ -10,7 +10,7 @@ Better-Skills self-developed skills use the `bs-` prefix, such as `bs-ui-master`
 
 ## What's actually in here today
 
-- **16 self-developed skills** under `skills/`: `bs-prdefine`, `bs-insight-product`, `bs-prospect-customer`, `bs-ui-master`, `bs-sw-master`, `bs-reflect-loop`, `bs-prose-master`, `bs-naming`, `bs-visual-article`, `bs-social-card`, `bs-skill-forge`, `bs-skill-auditor`, `bs-ppt-master`, `bs-uml-master`, `bs-goal-loop`, `bs-windows-health-audit`
+- **17 self-developed skills** under `skills/`: `bs-prdefine`, `bs-insight-product`, `bs-prospect-customer`, `bs-ui-master`, `bs-sw-master`, `bs-reflect-loop`, `bs-prose-master`, `bs-naming`, `bs-visual-article`, `bs-social-card`, `bs-skill-forge`, `bs-skill-auditor`, `bs-ppt-master`, `bs-uml-master`, `bs-goal-loop`, `bs-windows-health-audit`, `bs-typography`
 - **10 external references** declared in `external/sources.yaml` (`brainstorming`, `pptx`, `grill-me`, `grilling`, `writing-great-skills`, `learn-skill`, `emil-design-eng`, `review-animations`, `animation-vocabulary`, `show-me`); `bash tools/sync.sh` clones the upstream repos and symlinks them under `external/`
 - **Pattern library** at `docs/patterns/README.md` — 61 named patterns, each backed by a machine-readable per-pattern file
 - **Research notes** at `docs/research/` — analysis of 12 top skill repositories, including [`mattpocock-analysis.md`](docs/research/mattpocock-analysis.md), [`learn-skill-analysis.md`](docs/research/learn-skill-analysis.md), and [`emilkowalski-analysis.md`](docs/research/emilkowalski-analysis.md). Other citations are missing today and will be added in Phase 3.
@@ -51,6 +51,7 @@ Better-Skills self-developed skills use the `bs-` prefix, such as `bs-ui-master`
 | 24 | `bs-naming` | Build | standard | Content |
 | 24 | `bs-goal-loop` | Build | deep | General |
 | 25 | `bs-windows-health-audit` | Build | standard | Engineering |
+| 26 | `bs-typography` | Build | standard | Design |
 
 `Strategy: Build` means the skill is implemented in this repo (`skills/<name>/SKILL.md`). `Strategy: Reference` means we curate the upstream skill via `external/sources.yaml` and pull it on demand. `grill-me` is a user-invoked wrapper that delegates to the model-invoked `grilling`; both come from [mattpocock/skills](https://github.com/mattpocock/skills) and must be synced together. `writing-great-skills` is a reference skill (no steps, all in `GLOSSARY.md`) covering skill-writing vocabulary. `learn-skill` is a CE-style exhaustive sample from [koganei/learn-anything-skill](https://github.com/koganei/learn-anything-skill), kept as a deep-tier reference of the "exhaustive spec" school. Motion craft references (`emil-design-eng`, `review-animations`, `animation-vocabulary`) come from [emilkowalski/skills](https://github.com/emilkowalski/skills) and pair with Build skill `bs-ui-master` — see [`docs/research/emilkowalski-analysis.md`](docs/research/emilkowalski-analysis.md).
 
@@ -68,6 +69,7 @@ Gate 4 currently verifies Skill packaging plus prompt schema and happy/edge/adve
 | Product discovery, positioning, frontier bets, and wedge decisions | `bs-insight-product` |
 | First-customer discovery | `bs-prospect-customer` |
 | Visual Design | `bs-ui-master` |
+| Typography, type scale, line breaking, CJK mixed text | `bs-typography` |
 | UI motion craft | `emil-design-eng` (Reference) |
 | Animation diff review | `review-animations` (Reference, user-invoked) |
 | Motion effect naming | `animation-vocabulary` (Reference) |
@@ -90,7 +92,7 @@ The CLI is shipped as the npm package [`@yknothing/better-skills`](https://www.n
 > **Requires**: Node.js 18+, `git` (for cloning external skills), network access on first external-skill install.
 
 ```bash
-# List all skills in the registry (15 self-developed + 10 external references)
+# List all skills in the registry (17 self-developed + 10 external references)
 npx @yknothing/better-skills list
 
 # Install a skill into your Claude Code skills directory
@@ -141,7 +143,7 @@ npm publish --access public
 
 ```
 better-skills/
-├── skills/                # Self-developed skills (15 today)
+├── skills/                # Self-developed skills (17 today)
 ├── external/sources.yaml  # Declared external skill sources
 ├── skills.json            # Canonical registry
 ├── docs/
@@ -174,7 +176,7 @@ This repo is honest about its phase. Progress against the published plan:
 
 - **Reference over rebuild** — If a skill is already excellent upstream, curate and sync; don't reimplement.
 - **Depth tiers** — `deep` (high-stakes, exhaustive precision), `standard` (principles + hard gates), `lightweight` (do one thing well).
-- **Batch iteration** — Batch 1 contains 25 skills. Batch 2 / 3 remain frozen until every Batch 1 skill passes all 4 review gates.
+- **Batch iteration** — Batch 1 contains 26 skills. Batch 2 / 3 remain frozen until every Batch 1 skill passes all 4 review gates.
 - **Evidence over claims** — Quality numbers in this README must be backed by the evaluation pipeline. Anything not yet measured is marked TBD.
 
 ## License

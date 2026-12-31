@@ -30,7 +30,7 @@ These triggers are documented as design intent, not as data we currently collect
 | Tier | When to Use | Example Candidates |
 |------|-------------|-------------------|
 | **Deep** | High frequency + high failure cost | bs-prdefine, bs-ui-master, bs-goal-loop |
-| **Standard** | Normal frequency + moderate cost | bs-sw-master, bs-prose-master, bs-visual-article, bs-skill-auditor, bs-skill-forge, bs-windows-health-audit |
+| **Standard** | Normal frequency + moderate cost | bs-sw-master, bs-prose-master, bs-visual-article, bs-skill-auditor, bs-skill-forge, bs-windows-health-audit, bs-typography |
 | **Lightweight** | High frequency + low failure cost | bs-social-card |
 
 Tier is authoritative in `skills.json` and mirrored as a `# tier:` frontmatter comment; a structured YAML tier field remains deferred.
@@ -52,7 +52,7 @@ External references use a separate registry contract: `tools/test-cli.sh` verifi
 
 | Directory | Purpose |
 |-----------|---------|
-| `skills/` | Self-developed skills (15 today) |
+| `skills/` | Self-developed skills (17 today) |
 | `external/sources.yaml` | Declared external skill sources |
 | `skills.json` | Canonical registry (the single source of truth) |
 | `docs/research/` | Skill repository analyses and supplementary research. External URL citations are TBD until Phase 3 |
@@ -84,7 +84,7 @@ Skills are organized in batches for incremental delivery. **Batch 2/3 are intent
 
 | Batch | Theme | Status |
 |-------|-------|--------|
-| Batch 1 | Foundation — Core capabilities + meta-skills | active (25 skills) |
+| Batch 1 | Foundation — Core capabilities + meta-skills | active (26 skills) |
 | Batch 2 | Deepen & Expand — Audio, product design, debugging | frozen until Batch 1 closes Gate 4 |
 | Batch 3 | Creative Suite — Video, data viz, brand, landing pages | frozen until Batch 2 starts |
 
